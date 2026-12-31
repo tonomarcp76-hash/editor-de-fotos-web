@@ -110,8 +110,9 @@
             color: #555;
         }
 
-        .control input[type="range"] {
+        .control input[type="range"], .control input[type="text"] {
             width: 100%;
+            padding: 0.6rem;
         }
 
         .valor {
@@ -254,6 +255,20 @@
 
                 <hr style="margin: 1rem 0; border: none; border-top: 1px solid #eee;">
 
+                <h2>📝 Agregar Texto</h2>
+                <div class="control">
+                    <label>Escribe tu texto:</label>
+                    <input type="text" id="textoAgregar" placeholder="Ejemplo: Mi foto">
+                </div>
+                <div class="control">
+                    <label>Tamaño del texto:</label>
+                    <input type="range" id="tamanoTexto" min="12" max="80" value="30">
+                    <div class="valor" id="valorTamano">30px</div>
+                </div>
+                <button class="btn" onclick="ponerTexto()">✅ Poner texto en la foto</button>
+
+                <hr style="margin: 1rem 0; border: none; border-top: 1px solid #eee;">
+
                 <button class="btn" onclick="restaurarTodo()">🔄 Restaurar Original</button>
                 <button class="btn btn-exito" id="btnDescargar" onclick="abrirModalPago()" disabled>💾 Descargar Foto</button>
             </div>
@@ -297,6 +312,7 @@
         const btnDescargar = document.getElementById('btnDescargar');
         const areaImagen = document.getElementById('areaImagen');
         const modalPago = document.getElementById('modalPago');
+        const tamanoTexto = document.getElementById('tamanoTexto');
 
         // Subir imagen
         subirFoto.addEventListener('change', function(e) {
@@ -380,6 +396,26 @@
             document.getElementById('valorSaturacion').textContent = saturacion.value + '%';
             document.getElementById('valorGrises').textContent = grises.value + '%';
             document.getElementById('valorRotar').textContent = rotar.value + '°';
+            document.getElementById('valorTamano').textContent = tamanoTexto.value + 'px';
+        }
+
+        // Poner texto sobre la foto
+        function ponerTexto() {
+            const texto = document.getElementById('textoAgregar').value;
+            if (!texto) {
+                alert('⚠️ Escribe algo de texto primero');
+                return;
+            }
+            const tam = tamanoTexto.value;
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.font = `bold ${tam}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.strokeText(texto, lienzo.width / 2, lienzo.height / 2);
+            ctx.fillText(texto, lienzo.width / 2, lienzo.height / 2);
+            ctx.restore();
         }
 
         // Restaurar valores originales
@@ -398,6 +434,9 @@
         saturacion.addEventListener('input', aplicarEdiciones);
         grises.addEventListener('input', aplicarEdiciones);
         rotar.addEventListener('input', aplicarEdiciones);
+        tamanoTexto.addEventListener('input', function(){
+            document.getElementById('valorTamano').textContent = tamanoTexto.value + 'px';
+        });
 
         // Modal de pago
         function abrirModalPago() {
@@ -416,17 +455,19 @@
         }
 
         function pagarWhatsApp() {
-            const mensaje = encodeURIComponent('¡Hola! Quiero pagar para descargar mi foto editada. 💳');
-            window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
-            cerrarModalPago();
-        }
+            const mensaje = encodeURIComponent('¡Hola! Quiero pagar para descargar
+arWhatsApp();
+    window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
+    cerrarModalPago();
+}
 
-        function descargarImagen() {
-            const enlace = document.createElement('a');
-            enlace.download = 'foto-editada.png';
-            enlace.href = lienzo.toDataURL('image/png');
-            enlace.click();
-        }
+function descargarImagen() {
+    const enlace = document.createElement('a');
+    enlace.download = 'foto-editada.png';
+    enlace.href = lienzo.toDataURL('image/png');
+    enlace.click();
+}
     </script>
 </body>
 </html>
+
