@@ -880,7 +880,7 @@
             };
             
             // Eventos del ratón
-            lienzo.addEventListener('mousedown', function(e) {
+                        lienzo.addEventListener('mousedown', function(e) {
                 const rect = lienzo.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
@@ -926,6 +926,7 @@
                 
                 if (modoRecorte && inicioRecorte) {
                     finRecorte = { x, y };
+                    aplicarEdiciones();
                 }
             });
             
@@ -936,6 +937,7 @@
                     lienzo.style.cursor = 'move';
                 }
             });
+
             
             window.descargarImagen = function() {
                 if (!imagenCargada) {
