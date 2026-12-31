@@ -310,14 +310,14 @@
                     </div>
                     <div class="control-group">
                         <label>Grosor contorno: <span id="valorContorno">3</span>px</label>
-                        <input type="range" id="grosorContorno" min="0" max="10" value="3">
+                        <input type="range
+id="grosorContorno" min="0" max="10" value="3">
                     </div>
                     <div class="control-group">
                         <label>Opacidad: <span id="valorOpacidadTexto">100</span>%</label>
                         <input type="range" id="opacidadTexto" min="10" max="100" value="100">
                     </div>
-                    <button class="btn btn
- btn-azul" onclick="agregarTexto()">✍️ Agregar Texto</button>
+                    <button class="btn btn-azul" onclick="agregarTexto()">✍️ Agregar Texto</button>
                 </div>
 
                 <!-- Formas -->
@@ -632,12 +632,15 @@
                 case 'blancoNegro': grises.value = 100; saturacion.value = 0; break;
                 case 'sepia': grises.value = 0; saturacion.value = 60; break;
                 case 'calido': brillo.value = 110; contraste.value = 110; break;
-                case 'frio': brillo.value = 95; saturacion.value = 80; break;
+                case 'frio': brillo.value = 95; saturacion.value = 80;
                 case 'vintage': grises.value = 30; saturacion.value = 70; break;
                 case 'negativo': lienzo.style.filter = 'invert(1)'; break;
                 case 'contrasteAlto': contraste.value = 150; break;
-                default: brillo.value = 100; contraste.value = 100; saturacion.value = 
-100; grises.value = 0; break;
+                case 'desenfoque': lienzo.style.filter = 'blur(2px)'; break;
+                case 'nitidez': lienzo.style.filter = 'contrast(120%) saturate(120%)'; break;
+                case 'contornos': lienzo.style.filter = 'contrast(150%) brightness(110%)'; break;
+                case 'azulado': lienzo.style.filter = 'saturate(70%) hue-rotate(180deg) brightness(95%)'; break;
+                default: brillo.value = 100; contraste.value = 100; saturacion.value = 100; grises.value = 0; break;
             }
             aplicarEdiciones();
             guardarEstado();
@@ -660,7 +663,7 @@
             
             textoEnFoto = {
                 texto: texto,
-                x: 50,
+                x: lienzo.width / 2,
                 y: 80,
                 tamano: parseInt(document.getElementById('tamanoTexto').value),
                 fuente: document.getElementById('fuenteTexto').value,
@@ -748,11 +751,10 @@
                     ctx.beginPath();
                     ctx.moveTo(x, y + alto/2);
                     ctx.lineTo(x + ancho - 30, y + alto/2);
-                    ctx.lineTo(x + ancho - 30, y + alto/2 - -15);
+                    ctx.lineTo(x + ancho - 30, y + alto/2 - 15);
                     ctx.lineTo(x + ancho, y + alto/2);
-                    ctx.lineTo(x + ancho - 30, y + alto/2 - -15);
                     ctx.lineTo(x + ancho - 30, y + alto/2 + 15);
-                    ctx.lineTo(x, y + alto/2);
+                    ctx.lineTo(x + ancho - 30, y + alto/2);
                     ctx.closePath();
                     ctx.fill();
                     if (grosor > 0) ctx.stroke();
@@ -924,7 +926,6 @@
             
             if (modoRecorte && inicioRecorte) {
                 finRecorte = { x, y };
-                aplicarEdiciones();
             }
         });
         
@@ -992,5 +993,4 @@
     </script>
 </body>
 </html>
-
 
