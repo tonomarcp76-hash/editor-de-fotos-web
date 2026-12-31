@@ -990,7 +990,6 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
                 else if (e.deltaY > 0 && escalaZoom > 0.5) escalaZoom -= 0.1;
                 lienzo.style.transform = `scale(${escalaZoom})`;
                 document.getElementById('nivelZoom').textContent = Math.round(escalaZoom * 100) + '%';
-            });
         });
     </script>
 </body>
