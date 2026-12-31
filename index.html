@@ -955,12 +955,12 @@ window.quitarFoto = function() {
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
                 
-                if (arrastrandoFoto) {
-                    posicionFotoX = x - offsetX;
-                    posicionFotoY = y - offset
-Y = y - offsetY;
-                    aplicarEdiciones();
-                }
+               if (arrastrandoFoto) {
+    posicionFotoX = x - offsetX;
+    posicionFotoY = y - offsetY;
+    aplicarEdiciones();
+}
+
                 
                 if (arrastrandoTexto && textoEnFoto) {
                     textoEnFoto.x = x - offsetX;
