@@ -110,9 +110,12 @@
             color: #555;
         }
 
-        .control input[type="range"], .control input[type="text"] {
+        .control input[type="range"],
+        .control input[type="text"],
+        .control input[type="color"] {
             width: 100%;
-            padding: 0.6rem;
+            padding: 0.4rem;
+            cursor: pointer;
         }
 
         .valor {
@@ -143,6 +146,7 @@
             margin-bottom: 1rem;
             overflow: hidden;
             background: #fafafa;
+            transition: background-color 0.3s ease;
         }
 
         .mensaje-vacio {
@@ -218,6 +222,11 @@
                 <hr style="margin: 1rem 0; border: none; border-top: 1px solid #eee;">
 
                 <div class="control">
+                    <label>🎨 Color de fondo:</label>
+                    <input type="color" id="colorFondo" value="#fafafa">
+                </div>
+
+                <div class="control">
                     <label>☀️ Brillo</label>
                     <input type="range" id="brillo" min="0" max="200" value="100">
                     <div class="valor" id="valorBrillo">100%</div>
@@ -255,10 +264,15 @@
                     <input type="text" id="textoAgregar" placeholder="Ejemplo: Mi foto">
                 </div>
                 <div class="control">
+                    <label>🎨 Color del texto:</label>
+                    <input type="color" id="colorTexto" value="#ffffff">
+                </div>
+                <div class="control">
                     <label>Tamaño del texto:</label>
                     <input type="range" id="tamanoTexto" min="12" max="80" value="30">
                     <div class="valor" id="valorTamano">30px</div>
                 </div>
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 0.5rem;">💡 Pon el texto y arrástralo con el ratón</p>
                 <button class="btn" onclick="ponerTexto()">✅ Poner texto en la foto</button>
 
                 <hr style="margin: 1rem 0; border: none; border-top: 1px solid #eee;">
@@ -271,8 +285,8 @@
             <div class="panel-imagen">
                 <div class="area-imagen" id="areaImagen">
                     <p class="mensaje-vacio">📤 Sube una foto para empezar a editar</p>
+                    <canvas id="lienzo" class="oculto"></canvas>
                 </div>
-                <canvas id="lienzo" class="oculto"></canvas>
             </div>
         </div>
     </div>
@@ -295,6 +309,10 @@
         const ctx = lienzo.getContext('2d');
         let imagenOriginal = null;
         let imagenCargada = false;
+        let textoEnFoto = null;
+        let arrastrando = false;
+        let offsetX = 0;
+        let offsetY = 0;
 
         const brillo = document.getElementById('brillo');
         const contraste = document.getElementById('contraste');
@@ -306,6 +324,13 @@
         const areaImagen = document.getElementById('areaImagen');
         const modalPago = document.getElementById('modalPago');
         const tamanoTexto = document.getElementById('tamanoTexto');
+        const colorTexto = document.getElementById('colorTexto');
+        const colorFondo = document.getElementById('colorFondo');
+
+        // Cambiar color de fondo
+        colorFondo.addEventListener('input', function() {
+            areaImagen.style.backgroundColor = colorFondo.value;
+        });
 
         subirFoto.addEventListener('change', function(e) {
             const archivo = e.target.files[0];
@@ -317,6 +342,7 @@
                 img.onload = function() {
                     imagenOriginal = img;
                     imagenCargada = true;
+                    textoEnFoto = null;
                     ajustarLienzo(img.width, img.height);
                     aplicarEdiciones();
                     btnDescargar.disabled = false;
@@ -374,6 +400,10 @@
             
             ctx.restore();
             
+            if (textoEnFoto) {
+                dibujarTexto();
+            }
+            
             document.getElementById('valorBrillo').textContent = brillo.value + '%';
             document.getElementById('valorContraste').textContent = contraste.value + '%';
             document.getElementById('valorSaturacion').textContent = saturacion.value + '%';
@@ -388,63 +418,116 @@
                 alert('⚠️ Escribe algo de texto primero');
                 return;
             }
-            const tam = tamanoTexto.value;
+            const tam = parseInt(tamanoTexto.value);
+            textoEnFoto = {
+                texto: texto,
+                x: lienzo.width / 2,
+                y: lienzo.height / 2,
+                tamano: tam,
+                color: colorTexto.value
+            };
+            dibujarTexto();
+        }
+
+        function dibujarTexto() {
+            if (!textoEnFoto) return;
             ctx.save();
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = textoEnFoto.color;
             ctx.strokeStyle = '#000000';
             ctx.lineWidth = 3;
-            ctx.font = `bold ${tam}px Arial`;
+            ctx.font = `bold ${textoEnFoto.tamano}px Arial`;
             ctx.textAlign = 'center';
-            ctx.strokeText(texto, lienzo.width / 2, lienzo.height / 2);
-            ctx.fillText(texto, lienzo.width / 2, lienzo.height / 2);
+            ctx.strokeText(textoEnFoto.texto, textoEnFoto.x, textoEnFoto.y);
+            ctx.fillText(textoEnFoto.texto, textoEnFoto.x, textoEnFoto.y);
             ctx.restore();
         }
 
-        function restaurarTodo() {
-            brillo.value = 100;
-            contraste.value = 100;
-            saturacion.value = 100;
-            grises.value = 0;
-            rotar.value = 0;
-            aplicarEdiciones();
-        }
+        // Mover el texto con el ratón
+        lienzo.addEventListener('mousedown', function(e) {
+            if (!textoEnFoto) return;
+            const rect = lienzo.getBoundingClientRect();
+            const x =
+const x = e.clientX - rect.left;
+const y = e.clientY - rect.top;
+const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
+const alto = textoEnFoto.tamano / 2;
 
-        brillo.addEventListener('input', aplicarEdiciones);
-        contraste.addEventListener('input', aplicarEdiciones);
-        saturacion.addEventListener('input', aplicarEdiciones);
-        grises.addEventListener('input', aplicarEdiciones);
-        rotar.addEventListener('input', aplicarEdiciones);
-        tamanoTexto.addEventListener('input', function(){
-            document.getElementById('valorTamano').textContent = tamanoTexto.value + 'px';
-        });
+if (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
+    y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10) {
+    arrastrando = true;
+    offsetX = x - textoEnFoto.x;
+    offsetY = y - textoEnFoto.y;
+    lienzo.style.cursor = 'grabbing';
+}
+});
 
-        function abrirModalPago() {
-            modalPago.style.display = 'flex';
-        }
+lienzo.addEventListener('mousemove', function(e) {
+    const rect = lienzo.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
 
-        function cerrarModalPago() {
-            modalPago.style.display = 'none';
+    if (arrastrando && textoEnFoto) {
+        textoEnFoto.x = x - offsetX;
+        textoEnFoto.y = y - offsetY;
+        aplicarEdiciones();
+    } else if (textoEnFoto) {
+        const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
+        const alto = textoEnFoto.tamano / 2;
+        if (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
+            y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10) {
+            lienzo.style.cursor = 'grab';
+        } else {
+            lienzo.style.cursor = 'default';
         }
+    }
+});
 
-        function pagarMercadoPago() {
-            window.open('https://link.mercadopago.com.mx/mercadotexcoco', '_blank');
-            alert('✅ Después de realizar el pago, guarda tu comprobante y descarga tu foto.');
-            cerrarModalPago();
-            descargarImagen();
-        }
+lienzo.addEventListener('mouseup', function() {
+    arrastrando = false;
+    lienzo.style.cursor = 'grab';
+});
 
-        function pagarWhatsApp() {
-            const mensaje = encodeURIComponent('¡Hola! Quiero pagar para descargar mi foto editada. 💳');
-            window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
-            cerrarModalPago();
-        }
+lienzo.addEventListener('mouseleave', function() {
+    arrastrando = false;
+    lienzo.style.cursor = 'default';
+});
 
-        function descargarImagen() {
-            const enlace = document.createElement('a');
-            enlace.download = 'foto-editada.png';
-            enlace.href = lienzo.toDataURL('image/png');
-            enlace.click();
-        }
+brillo.addEventListener('input', aplicarEdiciones);
+contraste.addEventListener('input', aplicarEdiciones);
+saturacion.addEventListener('input', aplicarEdiciones);
+grises.addEventListener('input', aplicarEdiciones);
+rotar.addEventListener('input', aplicarEdiciones);
+tamanoTexto.addEventListener('input', function(){
+    document.getElementById('valorTamano').textContent = tamanoTexto.value + 'px';
+});
+
+function abrirModalPago() {
+    modalPago.style.display = 'flex';
+}
+
+function cerrarModalPago() {
+    modalPago.style.display = 'none';
+}
+
+function pagarMercadoPago() {
+    window.open('https://link.mercadopago.com.mx/mercadotexcoco', '_blank');
+    alert('✅ Después de realizar el pago, guarda tu comprobante y descarga tu foto.');
+    cerrarModalPago();
+    descargarImagen();
+}
+
+function pagarWhatsApp() {
+    const mensaje = encodeURIComponent('¡Hola! Quiero pagar para descargar mi foto editada. 💳');
+    window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
+    cerrarModalPago();
+}
+
+function descargarImagen() {
+    const enlace = document.createElement('a');
+    enlace.download = 'foto-editada.png';
+    enlace.href = lienzo.toDataURL('image/png');
+    enlace.click();
+}
     </script>
 </body>
 </html>
