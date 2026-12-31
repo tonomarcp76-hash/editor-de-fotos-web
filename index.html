@@ -145,12 +145,6 @@
             background: #fafafa;
         }
 
-        .area-imagen img {
-            max-width: 100%;
-            max-height: 400px;
-            object-fit: contain;
-        }
-
         .mensaje-vacio {
             color: #999;
             font-size: 1.1rem;
@@ -302,7 +296,6 @@
         let imagenOriginal = null;
         let imagenCargada = false;
 
-        // Elementos de control
         const brillo = document.getElementById('brillo');
         const contraste = document.getElementById('contraste');
         const saturacion = document.getElementById('saturacion');
@@ -314,7 +307,6 @@
         const modalPago = document.getElementById('modalPago');
         const tamanoTexto = document.getElementById('tamanoTexto');
 
-        // Subir imagen
         subirFoto.addEventListener('change', function(e) {
             const archivo = e.target.files[0];
             if (!archivo) return;
@@ -337,7 +329,6 @@
             lector.readAsDataURL(archivo);
         });
 
-        // Ajustar tamaño del lienzo
         function ajustarLienzo(ancho, alto) {
             const maxAncho = areaImagen.clientWidth - 20;
             const maxAlto = 380;
@@ -360,7 +351,6 @@
             lienzo.height = nuevoAlto;
         }
 
-        // Aplicar filtros y ediciones
         function aplicarEdiciones() {
             if (!imagenCargada || !imagenOriginal) return;
             
@@ -379,18 +369,11 @@
             
             ctx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
             
-            // Aplicar filtros con CSS al canvas
-            const filtro = `
-                brightness(${brilloVal}) 
-                contrast(${contrasteVal}) 
-                saturate(${saturacionVal}) 
-                grayscale(${grisesVal})
-            `;
+            const filtro = `brightness(${brilloVal}) contrast(${contrasteVal}) saturate(${saturacionVal}) grayscale(${grisesVal})`;
             lienzo.style.filter = filtro;
             
             ctx.restore();
             
-            // Actualizar valores mostrados
             document.getElementById('valorBrillo').textContent = brillo.value + '%';
             document.getElementById('valorContraste').textContent = contraste.value + '%';
             document.getElementById('valorSaturacion').textContent = saturacion.value + '%';
@@ -399,7 +382,6 @@
             document.getElementById('valorTamano').textContent = tamanoTexto.value + 'px';
         }
 
-        // Poner texto sobre la foto
         function ponerTexto() {
             const texto = document.getElementById('textoAgregar').value;
             if (!texto) {
@@ -418,7 +400,6 @@
             ctx.restore();
         }
 
-        // Restaurar valores originales
         function restaurarTodo() {
             brillo.value = 100;
             contraste.value = 100;
@@ -428,7 +409,6 @@
             aplicarEdiciones();
         }
 
-        // Conectar controles
         brillo.addEventListener('input', aplicarEdiciones);
         contraste.addEventListener('input', aplicarEdiciones);
         saturacion.addEventListener('input', aplicarEdiciones);
@@ -438,7 +418,6 @@
             document.getElementById('valorTamano').textContent = tamanoTexto.value + 'px';
         });
 
-        // Modal de pago
         function abrirModalPago() {
             modalPago.style.display = 'flex';
         }
@@ -455,18 +434,17 @@
         }
 
         function pagarWhatsApp() {
-            const mensaje = encodeURIComponent('¡Hola! Quiero pagar para descargar
-arWhatsApp();
-    window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
-    cerrarModalPago();
-}
+            const mensaje = encodeURIComponent('¡Hola! Quiero pagar para descargar mi foto editada. 💳');
+            window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
+            cerrarModalPago();
+        }
 
-function descargarImagen() {
-    const enlace = document.createElement('a');
-    enlace.download = 'foto-editada.png';
-    enlace.href = lienzo.toDataURL('image/png');
-    enlace.click();
-}
+        function descargarImagen() {
+            const enlace = document.createElement('a');
+            enlace.download = 'foto-editada.png';
+            enlace.href = lienzo.toDataURL('image/png');
+            enlace.click();
+        }
     </script>
 </body>
 </html>
