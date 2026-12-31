@@ -307,9 +307,12 @@
         let imagenOriginal = null;
         let imagenCargada = false;
         let textoEnFoto = null;
-        let arrastrando = false;
+        let arrastrandoTexto = false;
+        let arrastrandoFoto = false;
         let offsetX = 0;
         let offsetY = 0;
+        let posicionFotoX = 0;
+        let posicionFotoY = 0;
 
         const brillo = document.getElementById('brillo');
         const contraste = document.getElementById('contraste');
@@ -339,6 +342,8 @@
                     imagenOriginal = img;
                     imagenCargada = true;
                     textoEnFoto = null;
+                    posicionFotoX = 0;
+                    posicionFotoY = 0;
                     ajustarLienzo(img.width, img.height);
                     aplicarEdiciones();
                     btnDescargar.disabled = false;
@@ -385,7 +390,7 @@
             ctx.save();
             ctx.clearRect(0, 0, lienzo.width, lienzo.height);
             
-            ctx.translate(lienzo.width / 2, lienzo.height / 2);
+            ctx.translate(lienzo.width / 2 + posicionFotoX, lienzo.height / 2 + posicionFotoY);
             ctx.rotate(rotarVal);
             ctx.translate(-lienzo.width / 2, -lienzo.height / 2);
             
@@ -439,49 +444,72 @@
         }
 
         lienzo.addEventListener('mousedown', function(e) {
-            if (!textoEnFoto) return;
+            if (!imagenCargada) return;
+            const rect = lienzo.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect
             const rect = lienzo.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
-            const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
-            const alto = textoEnFoto.tamano / 2;
-
-                        if (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
-                y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10) {
-                arrastrando = true;
+            
+            // Verificar si estamos sobre el texto
+            let sobreTexto = false;
+            if (textoEnFoto) {
+                const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
+                const alto = textoEnFoto.tamano / 2;
+                sobreTexto = (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
+                    y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10);
+            }
+            
+            if (sobreTexto) {
+                arrastrandoTexto = true;
                 offsetX = x - textoEnFoto.x;
                 offsetY = y - textoEnFoto.y;
+                lienzo.style.cursor = 'grabbing';
+            } else {
+                arrastrandoFoto = true;
+                offsetX = x - posicionFotoX;
+                offsetY = y - posicionFotoY;
                 lienzo.style.cursor = 'grabbing';
             }
         });
 
         lienzo.addEventListener('mousemove', function(e) {
+            if (!imagenCargada) return;
             const rect = lienzo.getBoundingClientRect();
             const x = e.clientX - rect.left;
             const y = e.clientY - rect.top;
-
-            if (arrastrando && textoEnFoto) {
+            
+            if (arrastrandoTexto && textoEnFoto) {
                 textoEnFoto.x = x - offsetX;
                 textoEnFoto.y = y - offsetY;
                 aplicarEdiciones();
-            } else if (textoEnFoto) {
-                const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
-                const alto = textoEnFoto.tamano / 2;
-                if (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
-                    y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10) {
-                    lienzo.style.cursor = 'grab';
-                } else {
-                    lienzo.style.cursor = 'default';
+            } else if (arrastrandoFoto) {
+                posicionFotoX = x - offsetX;
+                posicionFotoY = y - offsetY;
+                aplicarEdiciones();
+            } else {
+                // Cambiar cursor según dónde esté el ratón
+                let sobreTexto = false;
+                if (textoEnFoto) {
+                    const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
+                    const alto = textoEnFoto.tamano / 2;
+                    sobreTexto = (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
+                        y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10);
                 }
+                lienzo.style.cursor = sobreTexto ? 'grab' : 'move';
             }
         });
 
         lienzo.addEventListener('mouseup', function() {
-            arrastrando = false;
+            arrastrandoTexto = false;
+            arrastrandoFoto = false;
+            lienzo.style.cursor = 'default';
         });
 
         lienzo.addEventListener('mouseleave', function() {
-            arrastrando = false;
+            arrastrandoTexto = false;
+            arrastrandoFoto = false;
             lienzo.style.cursor = 'default';
         });
 
@@ -500,6 +528,8 @@
             saturacion.value = 100;
             grises.value = 0;
             rotar.value = 0;
+            posicionFotoX = 0;
+            posicionFotoY = 0;
             aplicarEdiciones();
             textoEnFoto = null;
         }
@@ -534,5 +564,6 @@
     </script>
 </body>
 </html>
+
 
 
