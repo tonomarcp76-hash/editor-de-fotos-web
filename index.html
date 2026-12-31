@@ -314,12 +314,12 @@
                         <label>Opacidad: <span id="valorOpacidadTexto">100</span>%</label>
                         <input type="range" id="opacidadTexto" min="10" max="100" value="100">
                     </div>
-                    <button
                     <button class="btn btn-azul" onclick="agregarTexto()">✍️ Agregar Texto</button>
                 </div>
 
                 <!-- Formas -->
                 <div class="tab-content" id="tab-formas">
+                   
                     <div class="control-group">
                         <label>Tipo de forma:</label>
                         <select id="tipoForma">
@@ -622,8 +622,7 @@
                 ctx.restore();
                 const temp = lienzo.toDataURL();
                 const img = new Image();
-                img.onload = () => { imagen
-img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); };
+                img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); };
                 img.src = temp;
             };
             
@@ -930,7 +929,7 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
                 }
             });
             
-                        document.addEventListener('mouseup', function() {
+            document.addEventListener('mouseup', function() {
                 arrastrandoFoto = false;
                 arrastrandoTexto = false;
                 if (herramientaActiva === 'mover') {
@@ -957,6 +956,7 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
             window.pagarMercadoPago = function() {
                 window.open('https://link.mercadopago.com.mx/mercadotexcoco', '_blank');
                 setTimeout(function() {
+                    realizarDescarga();
                     realizarDescarga();
                     cerrarModalPago();
                 }, 1500);
@@ -996,6 +996,8 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
                 lienzo.style.transform = 'scale(' + escalaZoom + ')';
                 document.getElementById('nivelZoom').textContent = Math.round(escalaZoom * 100) + '%';
             });
+        });
     </script>
 </body>
 </html>
+
