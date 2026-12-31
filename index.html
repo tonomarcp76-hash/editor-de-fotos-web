@@ -930,17 +930,18 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
                 }
             });
             
-            document.addEventListener('mouseup', function() {
+                        document.addEventListener('mouseup', function() {
                 arrastrandoFoto = false;
                 arrastrandoTexto = false;
-                if (herramientaActiva === 'mover') lienzo.style.cursor = 'move';
+                if (herramientaActiva === 'mover') {
+                    lienzo.style.cursor = 'move';
+                }
             });
             
-            // Descargar y pago
-                        window.descargarImagen = function() {
-                if (!imagenCargada) { 
-                    alert('Primero sube una imagen'); 
-                    return; 
+            window.descargarImagen = function() {
+                if (!imagenCargada) {
+                    alert('Primero sube una imagen');
+                    return;
                 }
                 abrirModalPago();
             };
@@ -999,4 +1000,3 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
     </script>
 </body>
 </html>
-
