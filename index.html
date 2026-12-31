@@ -937,8 +937,11 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
             });
             
             // Descargar y pago
-            window.descargarImagen = function() {
-                if (!imagenCargada) { alert('Primero sube una imagen'); return; }
+                        window.descargarImagen = function() {
+                if (!imagenCargada) { 
+                    alert('Primero sube una imagen'); 
+                    return; 
+                }
                 abrirModalPago();
             };
             
@@ -951,8 +954,8 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
             };
             
             window.pagarMercadoPago = function() {
-                window.open('https://link.mercadopago.com.mx/mercadopago.com.mx/mercadotexcoco', '_blank');
-                setTimeout(() => {
+                window.open('https://link.mercadopago.com.mx/mercadotexcoco', '_blank');
+                setTimeout(function() {
                     realizarDescarga();
                     cerrarModalPago();
                 }, 1500);
@@ -960,8 +963,8 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
             
             window.pagarWhatsApp = function() {
                 const mensaje = encodeURIComponent('¡Hola! Quiero descargar mi foto editada. 💳');
-                window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
-                setTimeout(() => {
+                window.open('https://wa.me/525577488603?text=' + mensaje, '_blank');
+                setTimeout(function() {
                     realizarDescarga();
                     cerrarModalPago();
                 }, 1500);
@@ -975,7 +978,6 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
                 alert('✅ ¡Tu foto se ha descargado correctamente!');
             }
             
-            // Actualizar valores de controles
             brillo.addEventListener('input', aplicarEdiciones);
             contraste.addEventListener('input', aplicarEdiciones);
             saturacion.addEventListener('input', aplicarEdiciones);
@@ -983,16 +985,18 @@ img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); 
             rotar.addEventListener('input', aplicarEdiciones);
             opacidad.addEventListener('input', aplicarEdiciones);
             
-            // Zoom con rueda del ratón
             zonaImagen.addEventListener('wheel', function(e) {
                 e.preventDefault();
-                if (e.deltaY < 0 && escalaZoom < 3) escalaZoom += 0.1;
-                else if (e.deltaY > 0 && escalaZoom > 0.5) escalaZoom -= 0.1;
-                lienzo.style.transform = `scale(${escalaZoom})`;
+                if (e.deltaY < 0 && escalaZoom < 3) {
+                    escalaZoom += 0.1;
+                } else if (e.deltaY > 0 && escalaZoom > 0.5) {
+                    escalaZoom -= 0.1;
+                }
+                lienzo.style.transform = 'scale(' + escalaZoom + ')';
                 document.getElementById('nivelZoom').textContent = Math.round(escalaZoom * 100) + '%';
+            });
         });
     </script>
 </body>
 </html>
-
 
