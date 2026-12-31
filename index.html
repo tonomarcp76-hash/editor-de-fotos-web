@@ -212,7 +212,6 @@
         </header>
 
         <div class="contenido">
-            <!-- Panel de Controles -->
             <div class="panel-controles">
                 <h2>⚙️ Controles</h2>
                 
@@ -281,7 +280,6 @@
                 <button class="btn btn-exito" id="btnDescargar" onclick="abrirModalPago()" disabled>💾 Descargar Foto</button>
             </div>
 
-            <!-- Panel de Imagen -->
             <div class="panel-imagen">
                 <div class="area-imagen" id="areaImagen">
                     <p class="mensaje-vacio">📤 Sube una foto para empezar a editar</p>
@@ -291,7 +289,6 @@
         </div>
     </div>
 
-    <!-- Modal de Pago -->
     <div class="modal-pago" id="modalPago">
         <div class="modal-contenido">
             <h2>💳 ¡Tu foto está lista!</h2>
@@ -327,7 +324,6 @@
         const colorTexto = document.getElementById('colorTexto');
         const colorFondo = document.getElementById('colorFondo');
 
-        // Cambiar color de fondo
         colorFondo.addEventListener('input', function() {
             areaImagen.style.backgroundColor = colorFondo.value;
         });
@@ -442,93 +438,101 @@
             ctx.restore();
         }
 
-        // Mover el texto con el ratón
         lienzo.addEventListener('mousedown', function(e) {
             if (!textoEnFoto) return;
             const rect = lienzo.getBoundingClientRect();
-            const x =
-const x = e.clientX - rect.left;
-const y = e.clientY - rect.top;
-const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
-const alto = textoEnFoto.tamano / 2;
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
+            const alto = textoEnFoto.tamano / 2;
 
-if (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
-    y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10) {
-    arrastrando = true;
-    offsetX = x - textoEnFoto.x;
-    offsetY = y - textoEnFoto.y;
-    lienzo.style.cursor = 'grabbing';
-}
-});
+                        if (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
+                y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10) {
+                arrastrando = true;
+                offsetX = x - textoEnFoto.x;
+                offsetY = y - textoEnFoto.y;
+                lienzo.style.cursor = 'grabbing';
+            }
+        });
 
-lienzo.addEventListener('mousemove', function(e) {
-    const rect = lienzo.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+        lienzo.addEventListener('mousemove', function(e) {
+            const rect = lienzo.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
 
-    if (arrastrando && textoEnFoto) {
-        textoEnFoto.x = x - offsetX;
-        textoEnFoto.y = y - offsetY;
-        aplicarEdiciones();
-    } else if (textoEnFoto) {
-        const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
-        const alto = textoEnFoto.tamano / 2;
-        if (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
-            y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10) {
-            lienzo.style.cursor = 'grab';
-        } else {
+            if (arrastrando && textoEnFoto) {
+                textoEnFoto.x = x - offsetX;
+                textoEnFoto.y = y - offsetY;
+                aplicarEdiciones();
+            } else if (textoEnFoto) {
+                const tam = ctx.measureText(textoEnFoto.texto).width / 2 + 20;
+                const alto = textoEnFoto.tamano / 2;
+                if (x >= textoEnFoto.x - tam && x <= textoEnFoto.x + tam &&
+                    y >= textoEnFoto.y - alto - 10 && y <= textoEnFoto.y + alto + 10) {
+                    lienzo.style.cursor = 'grab';
+                } else {
+                    lienzo.style.cursor = 'default';
+                }
+            }
+        });
+
+        lienzo.addEventListener('mouseup', function() {
+            arrastrando = false;
+        });
+
+        lienzo.addEventListener('mouseleave', function() {
+            arrastrando = false;
             lienzo.style.cursor = 'default';
+        });
+
+        brillo.addEventListener('input', aplicarEdiciones);
+        contraste.addEventListener('input', aplicarEdiciones);
+        saturacion.addEventListener('input', aplicarEdiciones);
+        grises.addEventListener('input', aplicarEdiciones);
+        rotar.addEventListener('input', aplicarEdiciones);
+        tamanoTexto.addEventListener('input', function(){
+            document.getElementById('valorTamano').textContent = tamanoTexto.value + 'px';
+        });
+
+        function restaurarTodo() {
+            brillo.value = 100;
+            contraste.value = 100;
+            saturacion.value = 100;
+            grises.value = 0;
+            rotar.value = 0;
+            aplicarEdiciones();
+            textoEnFoto = null;
         }
-    }
-});
 
-lienzo.addEventListener('mouseup', function() {
-    arrastrando = false;
-    lienzo.style.cursor = 'grab';
-});
+        function abrirModalPago() {
+            modalPago.style.display = 'flex';
+        }
 
-lienzo.addEventListener('mouseleave', function() {
-    arrastrando = false;
-    lienzo.style.cursor = 'default';
-});
+        function cerrarModalPago() {
+            modalPago.style.display = 'none';
+        }
 
-brillo.addEventListener('input', aplicarEdiciones);
-contraste.addEventListener('input', aplicarEdiciones);
-saturacion.addEventListener('input', aplicarEdiciones);
-grises.addEventListener('input', aplicarEdiciones);
-rotar.addEventListener('input', aplicarEdiciones);
-tamanoTexto.addEventListener('input', function(){
-    document.getElementById('valorTamano').textContent = tamanoTexto.value + 'px';
-});
+        function pagarMercadoPago() {
+            window.open('https://link.mercadopago.com.mx/mercadotexcoco', '_blank');
+            alert('✅ Después de realizar el pago, guarda tu comprobante y descarga tu foto.');
+            cerrarModalPago();
+            descargarImagen();
+        }
 
-function abrirModalPago() {
-    modalPago.style.display = 'flex';
-}
+        function pagarWhatsApp() {
+            const mensaje = encodeURIComponent('¡Hola! Quiero pagar para descargar mi foto editada. 💳');
+            window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
+            cerrarModalPago();
+        }
 
-function cerrarModalPago() {
-    modalPago.style.display = 'none';
-}
-
-function pagarMercadoPago() {
-    window.open('https://link.mercadopago.com.mx/mercadotexcoco', '_blank');
-    alert('✅ Después de realizar el pago, guarda tu comprobante y descarga tu foto.');
-    cerrarModalPago();
-    descargarImagen();
-}
-
-function pagarWhatsApp() {
-    const mensaje = encodeURIComponent('¡Hola! Quiero pagar para descargar mi foto editada. 💳');
-    window.open(`https://wa.me/525577488603?text=${mensaje}`, '_blank');
-    cerrarModalPago();
-}
-
-function descargarImagen() {
-    const enlace = document.createElement('a');
-    enlace.download = 'foto-editada.png';
-    enlace.href = lienzo.toDataURL('image/png');
-    enlace.click();
-}
+        function descargarImagen() {
+            const enlace = document.createElement('a');
+            enlace.download = 'foto-editada.png';
+            enlace.href = lienzo.toDataURL('image/png');
+            enlace.click();
+        }
     </script>
 </body>
 </html>
+
 
