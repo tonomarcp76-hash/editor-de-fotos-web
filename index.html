@@ -522,45 +522,67 @@
             }
             
             function aplicarEdiciones() {
-                if (!imagenCargada) return;
-                
-                const brilloVal = brillo.value / 100;
-                const contrasteVal = contraste.value / 100;
-                const saturacionVal = saturacion.value / 100;
-                const grisesVal = grises.value / 100;
-                const rotarVal = rotar.value * Math.PI / 180;
-                const opacidadVal = opacidad.value / 100;
-                
-                ctx.save();
-                ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-                ctx.globalAlpha = opacidadVal;
-                
-                ctx.translate(lienzo.width/2 + posicionFotoX, lienzo.height/2 + posicionFotoY);
-                ctx.rotate(rotarVal);
-                ctx.translate(-lienzo.width/2, -lienzo.height/2);
-                
-                ctx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
-                ctx.restore();
-                
-                if (textoEnFoto) dibujarTextoEnLienzo();
-                
-                capas.forEach(capa => {
-                    if (capa.visible !== false && capa.img) {
-                        ctx.globalAlpha = capa.opacidad || 1;
-                        ctx.drawImage(capa.img, capa.x || 0, capa.y || 0, capa.ancho || capa.img.width, capa.alto || capa.img.height);
-                    }
-                });
-                ctx.globalAlpha = 1;
-                
-                lienzo.style.filter = `brightness(${brilloVal}) contrast(${contrasteVal}) saturate(${saturacionVal}) grayscale(${grisesVal})`;
-                
-                document.getElementById('valorBrillo').textContent = brillo.value + '%';
-                document.getElementById('valorContraste').textContent = contraste.value + '%';
-                document.getElementById('valorSaturacion').textContent = saturacion.value + '%';
-                document.getElementById('valorGrises').textContent = grises.value + '%';
-                document.getElementById('valorRotar').textContent = rotar.value + '°';
-                document.getElementById('valorOpacidad').textContent = opacidad.value + '%';
-            }
+    if (!imagenCargada) return;
+    
+    const brilloVal = brillo.value / 100;
+    const contrasteVal = contraste.value / 100;
+    const saturacionVal = saturacion.value / 100;
+    const grisesVal = grises.value / 100;
+    const rotarVal = rotar.value * Math.PI / 180;
+    const opacidadVal = opacidad.value / 100;
+    
+    ctx.save();
+    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+    ctx.globalAlpha = opacidadVal;
+    
+    ctx.translate(lienzo.width/2 + posicionFotoX, lienzo.height/2 + posicionFotoY);
+    ctx.rotate(rotarVal);
+    ctx.translate(-lienzo.width/2, -lienzo.height/2);
+    
+    ctx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
+    ctx.restore();
+    
+    if (textoEnFoto) dibujarTextoEnLienzo();
+    
+    capas.forEach(capa => {
+        if (capa.visible !== false && capa.img) {
+            ctx.globalAlpha = capa.opacidad || 1;
+            ctx.drawImage(capa.img, capa.x || 0, capa.y || 0, capa.ancho || capa.img.width, capa.alto || capa.img.height);
+        }
+    });
+    ctx.globalAlpha = 1;
+    
+    // 🟩 DIBUJAR EL RECTÁNGULO DE RECORTE
+    if (modoRecorte && inicioRecorte && finRecorte) {
+        ctx.save();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6,6]);
+        ctx.strokeRect(
+            Math.min(inicioRecorte.x, finRecorte.x),
+            Math.min(inicioRecorte.y, finRecorte.y),
+            Math.abs(finRecorte.x - inicioRecorte.x),
+            Math.abs(finRecorte.y - inicioRecorte.y)
+        );
+        ctx.fillStyle = 'rgba(255,255,255,0.2)';
+        ctx.fillRect(
+            Math.min(inicioRecorte.x, finRecorte.x),
+            Math.min(inicioRecorte.y, finRecorte.y),
+            Math.abs(finRecorte.x - inicioRecorte.x),
+            Math.abs(finRecorte.y - inicioRecorte.y)
+        );
+        ctx.restore();
+    }
+    
+    lienzo.style.filter = `brightness(${brilloVal}) contrast(${contrasteVal}) saturate(${saturacionVal}) grayscale(${grisesVal})`;
+    
+    document.getElementById('valorBrillo').textContent = brillo.value + '%';
+    document.getElementById('valorContraste').textContent = contraste.value + '%';
+    document.getElementById('valorSaturacion').textContent = saturacion.value + '%';
+    document.getElementById('valorGrises').textContent = grises.value + '%';
+    document.getElementById('valorRotar').textContent = rotar.value + '°';
+    document.getElementById('valorOpacidad').textContent = opacidad.value + '%';
+}
             
             function actualizarInfo() {
                 if (imagenOriginal) {
