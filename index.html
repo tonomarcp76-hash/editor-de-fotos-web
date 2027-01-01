@@ -635,29 +635,50 @@
             }
         };
 
-        window.voltearHorizontal = function() {
-            ctx.save();
-            ctx.translate(lienzo.width, 0);
-            ctx.scale(-1, 1);
-            ctx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
-            ctx.restore();
-            const temp = lienzo.toDataURL();
-            const img = new Image();
-            img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); };
-            img.src = temp;
-        };
-        
-        window.voltearVertical = function() {
-            ctx.save();
-            ctx.translate(0, lienzo.height);
-            ctx.scale(1, -1);
-            ctx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
-            ctx.restore();
-            const temp = lienzo.toDataURL();
-            const img = new Image();
-            img.onload = () => { imagenOriginal = img; aplicarEdiciones(); guardarEstado(); };
-            img.src = temp;
-        };
+       window.voltearHorizontal = function() {
+    if (!imagenOriginal) return;
+    
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = lienzo.width;
+    tempCanvas.height = lienzo.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    
+    tempCtx.translate(tempCanvas.width, 0);
+    tempCtx.scale(-1, 1);
+    
+    tempCtx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
+    
+    const nuevaImagen = new Image();
+    nuevaImagen.onload = function() {
+        imagenOriginal = nuevaImagen;
+        aplicarEdiciones();
+        guardarEstado();
+    };
+    nuevaImagen.src = tempCanvas.toDataURL();
+};
+
+window.voltearVertical = function() {
+    if (!imagenOriginal) return;
+    
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = lienzo.width;
+    tempCanvas.height = lienzo.height;
+    const tempCtx = tempCanvas.getContext('2d');
+    
+    tempCtx.translate(0, tempCanvas.height);
+    tempCtx.scale(1, -1);
+    
+    tempCtx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
+    
+    const nuevaImagen = new Image();
+    nuevaImagen.onload = function() {
+        imagenOriginal = nuevaImagen;
+        aplicarEdiciones();
+        guardarEstado();
+    };
+    nuevaImagen.src = tempCanvas.toDataURL();
+};
+
         
         window.aplicarFiltro = function(tipo) {
             switch(tipo) {
