@@ -198,6 +198,7 @@
                 <div class="herramientas">
                     <button class="herramienta activa" id="herramienta-mover" title="Mover">✋</button>
                     <button class="herramienta" id="herramienta-recortar" title="Recortar">✂️</button>
+                    <button class="herramienta" id="herramienta-lazo" title="Herramienta Lazo">🖱️</button>
                     <button class="herramienta" id="herramienta-texto" title="Texto">T</button>
                     <button class="herramienta" id="herramienta-pincel" title="Pincel">🖌️</button>
                     <button class="herramienta" id="herramienta-forma" title="Formas">⬜</button>
@@ -319,8 +320,7 @@
                                         <div class="control-group">
                         <label>Grosor contorno: <span id="valorContorno">3</span>px</label>
                         <input type="range" id="grosorContorno" min="0" max="10" value="3">
-                    </div>
-                    <div class="control-group">
+                                       <div class="control-group">
                         <label>Opacidad: <span id="valorOpacidadTexto">100</span>%</label>
                         <input type="range" id="opacidadTexto" min="10" max="100" value="100">
                     </div>
@@ -430,6 +430,13 @@
             let modoRecorte = false;
             let inicioRecorte = null, finRecorte = null;
             let escalaZoom = 1;
+
+            // === VARIABLES PARA LAZO ===
+            let modoLazo = false;
+            let puntosLazo = [];
+            let dibujandoLazo = false;
+            let lienzoAux = document.createElement('canvas');
+            let ctxAux = null;
             
             const subirFoto = document.getElementById('subirFoto');
             const brillo = document.getElementById('brillo');
@@ -461,6 +468,9 @@
                     
                     if (herramientaActiva === 'recortar') {
                         activarRecorte();
+                    }
+                    if (herramientaActiva === 'lazo') {
+                        activarLazo();
                     }
                 });
             });
@@ -510,6 +520,10 @@
                 }
                 lienzo.width = nuevoAncho;
                 lienzo.height = nuevoAlto;
+                
+                lienzoAux.width = nuevoAncho;
+                lienzoAux.height = nuevoAlto;
+                ctxAux = lienzoAux.getContext('2d');
             }
             
             function aplicarEdiciones() {
@@ -557,6 +571,22 @@
                     ctx.fillRect(x, y, w, h);
                     ctx.restore();
                 }
+
+                // Dibujar línea del lazo si está activo
+                if (modoLazo && puntosLazo.length > 0) {
+                    ctx.save();
+                    ctx.strokeStyle = '#00ff00';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([5, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(puntosLazo[0].x, puntosLazo[0].y);
+                    for (let i = 1; i < puntosLazo.length; i++) {
+                        ctx.lineTo(puntosLazo[i].x, puntosLazo[i].y);
+                    }
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.restore();
+                }
                 
                 lienzo.style.filter = `brightness(${brilloVal}) contrast(${contrasteVal}) saturate(${saturacionVal}) grayscale(${grisesVal})`;
                 
@@ -593,7 +623,7 @@
             window.rehacer = function() {
                 if (historialIndice < historial.length - 1) {
                     historialIndice++;
-                    const img = new Image();
+                                        const img = new Image();
                     img.onload = () => { imagenOriginal = img; aplicarEdiciones(); };
                     img.src = historial[historialIndice];
                 }
@@ -616,8 +646,7 @@
                     capas = [];
                     historial = [];
                     historialIndice = -1;
-                    posicionFotoX
- = 0;
+                    posicionFotoX = 0;
                     posicionFotoY = 0;
                     mensajeVacio.style.display = 'block';
                     lienzo.classList.add('oculto');
@@ -646,6 +675,26 @@
                     finRecorte = { x, y };
                     return;
                 }
+
+                // === MODO LAZO ===
+                if (modoLazo) {
+                    if (puntosLazo.length === 0) {
+                        dibujandoLazo = true;
+                        puntosLazo.push({x, y});
+                    } else {
+                        const primero = puntosLazo[0];
+                        const distancia = Math.sqrt(Math.pow(x - primero.x, 2) + Math.pow(y - primero.y, 2));
+                        if (distancia < 15) {
+                            dibujandoLazo = false;
+                            puntosLazo.push({x: primero.x, y: primero.y});
+                            mostrarBotonLazo();
+                        } else {
+                            puntosLazo.push({x, y});
+                        }
+                    }
+                    aplicarEdiciones();
+                    return;
+                }
                 
                 // Verificar si clic sobre texto
                 if (textoEnFoto && estaDentro(x, y, textoEnFoto)) {
@@ -672,6 +721,13 @@
                 
                 if (modoRecorte && inicioRecorte) {
                     finRecorte = { x, y };
+                    aplicarEdiciones();
+                    return;
+                }
+
+                // === LAZO: dibujar mientras se mueve ===
+                if (modoLazo && dibujandoLazo) {
+                    puntosLazo.push({x, y});
                     aplicarEdiciones();
                     return;
                 }
@@ -705,9 +761,12 @@
             // === RECORTE ===
             window.activarRecorte = function() {
                 modoRecorte = true;
+                modoLazo = false;
+                puntosLazo = [];
                 inicioRecorte = null;
                 finRecorte = null;
                 botonesRecorte.classList.add('oculto');
+                ocultarBotonLazo();
             };
 
             window.aplicarRecorte = function() {
@@ -746,6 +805,103 @@
                 finRecorte = null;
                 botonesRecorte.classList.add('oculto');
                 aplicarEdiciones();
+            };
+
+            // === HERRAMIENTA LAZO ===
+            window.activarLazo = function() {
+                modoLazo = true;
+                modoRecorte = false;
+                puntosLazo = [];
+                dibujandoLazo = false;
+                inicioRecorte = null;
+                finRecorte = null;
+                botonesRecorte.classList.add('oculto');
+                ocultarBotonLazo();
+                alert('🖱️ Lazo activado:\n1. Clic para empezar a dibujar\n2. Sigue el borde del objeto\n3. Clic en el punto inicial para cerrar la forma');
+            };
+
+            function mostrarBotonLazo() {
+                if (!document.getElementById('btnRecortarLazo')) {
+                    const btn = document.createElement('button');
+                    btn.id = 'btnRecortarLazo';
+                    btn.innerHTML = '✅ Recortar con Lazo';
+                    btn.style.cssText = 'position:absolute; top:60px; left:50%; transform:translateX(-50%); background:#27ae60; color:white; border:none; padding:0.6rem 1.2rem; border-radius:6px; font-size:0.9rem; font-weight:bold; cursor:pointer; z-index:100;';
+                    btn.onclick = recortarConLazo;
+                    zonaImagen.appendChild(btn);
+                    
+                    const btnCancelar = document.createElement('button');
+                    btnCancelar.innerHTML = '❌ Cancelar';
+                    btnCancelar.style.cssText = 'position:absolute; top:60px; left:calc(50% + 160px); background:#e74c3c; color:white; border:none; padding:0.6rem 1.2rem; border-radius:6px; font-size:0.9rem; cursor:pointer; z-index:100;';
+                    btnCancelar.onclick = cancelarLazo;
+                    zonaImagen.appendChild(btnCancelar);
+                }
+            }
+
+            function ocultarBotonLazo() {
+                const btn = document.getElementById('btnRecortarLazo');
+                const btnC = document.querySelector('button[innerHTML="❌ Cancelar"]');
+                if (btn) btn.remove();
+                if (btnC) btnC.remove();
+            }
+
+            window.cancelarLazo = function() {
+                puntosLazo = [];
+                dibujandoLazo = false;
+                modoLazo = false;
+                ocultarBotonLazo();
+                aplicarEdiciones();
+                document.querySelectorAll('.herramienta').forEach(b => b.classList.remove('activa'));
+                document.getElementById('herramienta-mover').classList.add('activa');
+                herramientaActiva = 'mover';
+                document.getElementById('herramientaActiva').textContent = 'Mover';
+            };
+
+            window.recortarConLazo = function() {
+                if (puntosLazo.length < 3) {
+                    alert('⚠️ Dibuja una forma cerrada primero');
+                    return;
+                }
+                
+                const minX = Math.min(...puntosLazo.map(p => p.x));
+                const maxX = Math.max(...puntosLazo.map(p => p.x));
+                const minY = Math.min(...puntosLazo.map(p => p.y));
+                const maxY = Math.max(...puntosLazo.map(p => p.y));
+                const nuevoAncho = Math.ceil(maxX - minX);
+                const nuevoAlto = Math.ceil(maxY - minY);
+                
+                lienzoAux.width = nuevoAncho;
+                lienzoAux.height = nuevoAlto;
+                ctxAux.clearRect(0, 0, nuevoAncho, nuevoAlto);
+                
+                ctxAux.beginPath();
+                ctxAux.moveTo(puntosLazo[0].x - minX, puntosLazo[0].y - minY);
+                for (let i = 1; i < puntosLazo.length; i++) {
+                    ctxAux.lineTo(puntosLazo[i].x - minX, puntosLazo[i].y - minY);
+                }
+                ctxAux.closePath();
+                ctxAux.clip();
+                ctxAux.drawImage(lienzo, minX, minY, nuevoAncho, nuevoAlto, 0, 0, nuevoAncho, nuevoAlto);
+                
+                const tempImg = new Image();
+                tempImg.onload = function() {
+                    imagenOriginal = tempImg;
+                    ajustarLienzo(nuevoAncho, nuevoAlto);
+                    posicionFotoX = 0;
+                    posicionFotoY = 0;
+                    
+                    puntosLazo = [];
+                    modoLazo = false;
+                    ocultarBotonLazo();
+                    
+                    aplicarEdiciones();
+                    guardarEstado();
+                    alert('✅ ¡Recorte con Lazo completado!');
+                    document.querySelectorAll('.herramienta').forEach(b => b.classList.remove('activa'));
+                    document.getElementById('herramienta-mover').classList.add('activa');
+                    herramientaActiva = 'mover';
+                    document.getElementById('herramientaActiva').textContent = 'Mover';
+                };
+                tempImg.src = lienzoAux.toDataURL();
             };
 
             // === TEXTO ===
@@ -801,6 +957,7 @@
             window.descargarImagen = function() {
                 if (!imagenCargada) { alert('Primero sube una imagen'); return; }
                 guardarEstado();
+               
                 const enlace = document.createElement('a');
                 enlace.download = 'foto-editada.png';
                 enlace.href = lienzo.toDataURL('image/png');
@@ -921,7 +1078,7 @@
 </html>
 
 
-
+                   
 
 
 
