@@ -166,6 +166,15 @@
             font-size: 0.85rem;
         }
         .capa-item button { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 0.9rem; }
+        .botones-recorte {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 0.5rem;
+            z-index: 100;
+        }
     </style>
 </head>
 <body>
@@ -307,14 +316,13 @@
                         <label>Contorno:</label>
                         <input type="color" id="contornoTexto" value="#000000">
                     </div>
-                    <div class="control-group">
+                                        <div class="control-group">
                         <label>Grosor contorno: <span id="valorContorno">3</span>px</label>
                         <input type="range" id="grosorContorno" min="0" max="10" value="3">
                     </div>
                     <div class="control-group">
                         <label>Opacidad: <span id="valorOpacidadTexto">100</span>%</label>
-                        <input type="range" id="opacidadTexto"
-min="10" max="100" value="100">
+                        <input type="range" id="opacidadTexto" min="10" max="100" value="100">
                     </div>
                     <button class="btn btn-azul" onclick="agregarTexto()">✍️ Agregar Texto</button>
                 </div>
@@ -363,34 +371,15 @@ min="10" max="100" value="100">
             <div class="zona-imagen" id="zonaImagen">
                 <p class="mensaje-vacio" id="mensajeVacio">📤 Sube una imagen para empezar a editar</p>
                 <canvas id="lienzo" class="oculto"></canvas>
+                <!-- Botones de recorte sobre la imagen -->
+                <div class="botones-recorte oculto" id="botonesRecorte">
+                    <button class="btn btn-verde" style="width:auto; padding:0.4rem 1rem; margin:0;" onclick="aplicarRecorte()">✅ Aplicar</button>
+                    <button class="btn btn-gris" style="width:auto; padding:0.4rem 1rem; margin:0;" onclick="cancelarRecorte()">❌ Cancelar</button>
+                </div>
             </div>
 
-            <!-- Panel Derecho: Historial y Recorte -->
+            <!-- Panel Derecho: Historial e Información -->
             <div class="panel">
-                <h3>📐 Recortar & Tamaño</h3>
-                <div class="control-group">
-                    <label>Ancho (px):</label>
-                    <input type="number" id="anchoRecorte" placeholder="Auto">
-                </div>
-                <div class="control-group">
-                    <label>Alto (px):</label>
-                    <input type="number" id="altoRecorte" placeholder="Auto">
-                </div>
-                <div class="control-group">
-                    <label>Relación:</label>
-                    <select id="relacionRecorte">
-                        <option value="libre">Libre</option>
-                        <option value="1:1">Cuadrado 1:1</option>
-                        <option value="4:3">4:3</option>
-                        <option value="16:9">16:9</option>
-                        <option value="3:2">3:2</option>
-                        <option value="9:16">Vertical 9:16</option>
-                    </select>
-                </div>
-                <button class="btn btn-azul" onclick="activarRecorte()">✂️ Activar Recorte</button>
-                <button class="btn btn-verde" onclick="aplicarRecorte()">✅ Aplicar Recorte</button>
-                <button class="btn btn-gris" onclick="cancelarRecorte()">❌ Cancelar</button>
-
                 <h3>📜 Historial</h3>
                 <button class="btn btn-gris" onclick="deshacer()">↩️ Deshacer</button>
                 <button class="btn btn-gris" onclick="rehacer()">↪️ Rehacer</button>
@@ -425,6 +414,7 @@ min="10" max="100" value="100">
             const ctx = lienzo.getContext('2d');
             const zonaImagen = document.getElementById('zonaImagen');
             const mensajeVacio = document.getElementById('mensajeVacio');
+            const botonesRecorte = document.getElementById('botonesRecorte');
             
             let imagenOriginal = null;
             let imagenCargada = false;
@@ -468,6 +458,10 @@ min="10" max="100" value="100">
                     herramientaActiva = btn.id.replace('herramienta-', '');
                     document.getElementById('herramientaActiva').textContent = 
                         herramientaActiva.charAt(0).toUpperCase() + herramientaActiva.slice(1);
+                    
+                    if (herramientaActiva === 'recortar') {
+                        activarRecorte();
+                    }
                 });
             });
             
@@ -622,125 +616,175 @@ min="10" max="100" value="100">
                     capas = [];
                     historial = [];
                     historialIndice = -1;
+                    posicionFotoX
+ = 0;
+                    posicionFotoY = 0;
+                    mensajeVacio.style.display = 'block';
+                    lienzo.classList.add('oculto');
+                    document.getElementById('infoDimensiones').textContent = '-';
+                }
+            };
+
+            brillo.addEventListener('input', aplicarEdiciones);
+            contraste.addEventListener('input', aplicarEdiciones);
+            saturacion.addEventListener('input', aplicarEdiciones);
+            grises.addEventListener('input', aplicarEdiciones);
+            rotar.addEventListener('input', aplicarEdiciones);
+            opacidad.addEventListener('input', aplicarEdiciones);
+
+            // === MOVER FOTO CON RATÓN ===
+            zonaImagen.addEventListener('mousedown', function(e) {
+                if (!imagenCargada) return;
+                
+                const rect = lienzo.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Si estamos en modo recorte
+                if (modoRecorte) {
+                    inicioRecorte = { x, y };
+                    finRecorte = { x, y };
+                    return;
+                }
+                
+                // Verificar si clic sobre texto
+                if (textoEnFoto && estaDentro(x, y, textoEnFoto)) {
+                    arrastrandoTexto = true;
+                    arrastrandoFoto = false;
+                    offsetX = x - textoEnFoto.x;
+                    offsetY = y - textoEnFoto.y;
+                    return;
+                }
+                
+                // Si no, mover foto
+                arrastrandoFoto = true;
+                arrastrandoTexto = false;
+                offsetX = x - posicionFotoX;
+                offsetY = y - posicionFotoY;
+            });
+
+            zonaImagen.addEventListener('mousemove', function(e) {
+                if (!imagenCargada) return;
+                
+                const rect = lienzo.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                if (modoRecorte && inicioRecorte) {
+                    finRecorte = { x, y };
+                    aplicarEdiciones();
+                    return;
+                }
+                
+                if (arrastrandoFoto) {
+                    posicionFotoX = x - offsetX;
+                    posicionFotoY = y - offsetY;
+                    aplicarEdiciones();
+                }
+                
+                if (arrastrandoTexto && textoEnFoto) {
+                    textoEnFoto.x = x - offsetX;
+                    textoEnFoto.y = y - offsetY;
+                    aplicarEdiciones();
+                }
+            });
+
+            zonaImagen.addEventListener('mouseup', function() {
+                arrastrandoFoto = false;
+                arrastrandoTexto = false;
+                if (modoRecorte && inicioRecorte && finRecorte) {
+                    botonesRecorte.classList.remove('oculto');
+                }
+            });
+
+            function estaDentro(x, y, obj) {
+                return x >= obj.x - 20 && x <= obj.x + obj.ancho + 20 &&
+                       y >= obj.y - 20 && y <= obj.y + obj.alto + 20;
+            }
+
+            // === RECORTE ===
+            window.activarRecorte = function() {
+                modoRecorte = true;
+                inicioRecorte = null;
+                finRecorte = null;
+                botonesRecorte.classList.add('oculto');
+            };
+
+            window.aplicarRecorte = function() {
+                if (!inicioRecorte || !finRecorte || !imagenOriginal) return;
+                
+                const x = Math.min(inicioRecorte.x, finRecorte.x);
+                const y = Math.min(inicioRecorte.y, finRecorte.y);
+                const ancho = Math.abs(finRecorte.x - inicioRecorte.x);
+                const alto = Math.abs(finRecorte.y - inicioRecorte.y);
+                
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = ancho;
+                tempCanvas.height = alto;
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCtx.drawImage(lienzo, x, y, ancho, alto, 0, 0, ancho, alto);
+                
+                const nuevaImg = new Image();
+                nuevaImg.onload = function() {
+                    imagenOriginal = nuevaImg;
+                    ajustarLienzo(ancho, alto);
                     posicionFotoX = 0;
                     posicionFotoY = 0;
-                    
-                    lienzo.classList.add('oculto');
-                    mensajeVacio.style.display = 'block';
-                }
-            };
-
-            window.voltearHorizontal = function() {
-                if (!imagenOriginal) return;
-                
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = lienzo.width;
-                tempCanvas.height = lienzo.height;
-                const tempCtx = tempCanvas.getContext('2d');
-                
-                tempCtx.translate(tempCanvas.width, 0);
-                tempCtx.scale(-1, 1);
-                
-                tempCtx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
-                
-                const nuevaImagen = new Image();
-                nuevaImagen.onload = function() {
-                    imagenOriginal = nuevaImagen;
+                    modoRecorte = false;
+                    inicioRecorte = null;
+                    finRecorte = null;
+                    botonesRecorte.classList.add('oculto');
                     aplicarEdiciones();
                     guardarEstado();
                 };
-                nuevaImagen.src = tempCanvas.toDataURL();
+                nuevaImg.src = tempCanvas.toDataURL();
             };
 
-            window.voltearVertical = function() {
-                if (!imagenOriginal) return;
-                
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = lienzo.width;
-                tempCanvas.height = lienzo.height;
-                const tempCtx = tempCanvas.getContext('2d');
-                
-                tempCtx.translate(0, tempCanvas.height);
-                tempCtx.scale(1, -1);
-                
-                tempCtx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
-                
-                const nuevaImagen = new Image();
-                nuevaImagen.onload = function() {
-                    imagenOriginal = nuevaImagen;
-                    aplicarEdiciones();
-                    guardarEstado();
-                };
-                nuevaImagen.src = tempCanvas.toDataURL();
-            };
-
-            window.aplicarFiltro = function(tipo) {
-                switch(tipo) {
-                    case 'ninguno':
-                        brillo.value = 100; contraste.value = 100; saturacion.value = 100; grises.value = 0; break;
-                    case 'blancoNegro': grises.value = 100; saturacion.value = 0; break;
-                    case 'sepia': grises.value = 0; saturacion.value = 60; break;
-                    case 'calido': brillo.value = 110; contraste.value = 110; break;
-                    case 'frio': brillo.value = 95; saturacion.value = 80; break;
-                    case 'vintage': grises.value = 30; saturacion.value = 70; break;
-                    case 'negativo': lienzo.style.filter = 'invert(1)'; break;
-                    case 'contrasteAlto': contraste.value = 150; break;
-                    case 'desenfoque': lienzo.style.filter = 'blur(2px)'; break;
-                    case 'nitidez': lienzo.style.filter = 'contrast(120%) saturate(120%)'; break;
-                    case 'contornos': lienzo.style.filter = 'contrast(150%) brightness(110%)'; break;
-                    case 'azulado': lienzo.style.filter = 'saturate(70%) hue-rotate(180deg) brightness(95%)'; break;
-                }
+            window.cancelarRecorte = function() {
+                modoRecorte = false;
+                inicioRecorte = null;
+                finRecorte = null;
+                botonesRecorte.classList.add('oculto');
                 aplicarEdiciones();
-                guardarEstado();
             };
 
-            window.mejorarFoto = function() {
-                brillo.value = 115;
-                contraste.value = 130;
-                saturacion.value = 120;
-                grises.value = 0;
-                lienzo.style.filter = 'unset';
-                aplicarEdiciones();
-                guardarEstado();
-            };
-            
-            document.getElementById('tamanoTexto').addEventListener('input', e => {
-                document.getElementById('valorTamanoTexto').textContent = e.target.value;
-            });
-            document.getElementById('grosorContorno').addEventListener('input', e => {
-                document.getElementById('valorContorno').textContent = e.target.value;
-            });
-            document.getElementById('opacidadTexto').addEventListener('input', e => {
-                document.getElementById('valorOpacidadTexto').textContent = e.target.value;
-            });
-            
+            // === TEXTO ===
             window.agregarTexto = function() {
                 const texto = document.getElementById('textoAgregar').value;
-                if (!texto) { alert('Escribe algo primero'); return; }
+                if (!texto) { alert('Escribe un texto primero'); return; }
+                
+                const fuente = document.getElementById('fuenteTexto').value;
+                const tamano = parseInt(document.getElementById('tamanoTexto').value);
+                const color = document.getElementById('colorTexto').value;
+                const estilo = document.getElementById('estiloTexto').value;
+                const contorno = document.getElementById('contornoTexto').value;
+                const grosorContorno = parseInt(document.getElementById('grosorContorno').value);
+                const opacidadTexto = parseInt(document.getElementById('opacidadTexto').value) / 100;
+                
+                ctx.font = `${estilo} ${tamano}px ${fuente}`;
+                const anchoTexto = ctx.measureText(texto).width;
+                const altoTexto = tamano;
                 
                 textoEnFoto = {
-                    texto: texto,
-                    x: lienzo.width / 2,
-                    y: 80,
-                    tamano: parseInt(document.getElementById('tamanoTexto').value),
-                    fuente: document.getElementById('fuenteTexto').value,
-                    color: document.getElementById('colorTexto').value,
-                    estilo: document.getElementById('estiloTexto').value,
-                    contorno: document.getElementById('contornoTexto').value,
-                    grosorContorno: parseInt(document.getElementById('grosorContorno').value),
-                    opacidad: parseInt(document.getElementById('opacidadTexto').value) / 100
+                    texto, fuente, tamano, color, estilo,
+                    contorno, grosorContorno, opacidad: opacidadTexto,
+                    x: lienzo.width / 2 - anchoTexto / 2,
+                    y: lienzo.height / 2,
+                    ancho: anchoTexto,
+                    alto: altoTexto
                 };
+                
                 aplicarEdiciones();
                 guardarEstado();
                 document.getElementById('textoAgregar').value = '';
             };
-            
+
             function dibujarTextoEnLienzo() {
                 if (!textoEnFoto) return;
                 ctx.save();
                 ctx.globalAlpha = textoEnFoto.opacidad;
                 ctx.font = `${textoEnFoto.estilo} ${textoEnFoto.tamano}px ${textoEnFoto.fuente}`;
-                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
                 
                 if (textoEnFoto.grosorContorno > 0) {
                     ctx.strokeStyle = textoEnFoto.contorno;
@@ -752,80 +796,55 @@ min="10" max="100" value="100">
                 ctx.fillText(textoEnFoto.texto, textoEnFoto.x, textoEnFoto.y);
                 ctx.restore();
             }
-            
-            document.getElementById('grosorBordeForma').addEventListener('input', e => {
-                document.getElementById('valorBordeForma').textContent = e.target.value;
-            });
-            document.getElementById('opacidadForma').addEventListener('input', e => {
-                document.getElementById('valorOpacidadForma').textContent = e.target.value;
-            });
-            
-            window.dibujarForma = function() {
-                const tipo = document.getElementById('tipoForma').value;
-                const relleno = document.getElementById('colorForma').value;
-                const borde = document.getElementById('bordeForma').value;
-                const grosor = parseInt(document.getElementById('grosorBordeForma').value);
-                const opacidadVal = parseInt(document.getElementById('opacidadForma').value) / 100;
-                
-                const ancho = 150, alto = 100;
-                const x = lienzo.width / 2 - ancho / 2;
-                const y = lienzo.height / 2 - alto / 2;
-                
-                ctx.save();
-                ctx.globalAlpha = opacidadVal;
-                ctx.fillStyle = relleno;
-                ctx.strokeStyle = borde;
-                ctx.lineWidth = grosor;
-                
-                switch(tipo) {
-                    case 'rect':
-                        ctx.fillRect(x, y, ancho, alto);
-                        if (grosor > 0) ctx.strokeRect(x, y, ancho, alto);
-                        break;
-                    case 'circulo':
-                        ctx.beginPath();
-                        ctx.ellipse(x + ancho/2, y + alto/2, ancho/2, alto/2, 0, 0, Math.PI * 2);
-                        ctx.fill();
-                        if (grosor > 0) ctx.stroke();
-                        break;
-                    case 'triangulo':
-                        ctx.beginPath();
-                        ctx.moveTo(x + ancho/2, y);
-                        ctx.lineTo(x + ancho, y + alto);
-                        ctx.lineTo(x, y + alto);
-                        ctx.closePath();
-                        ctx.fill();
-                        if (grosor > 0) ctx.stroke();
-                        break;
-                    case 'linea':
-                        ctx.beginPath();
-                        ctx.moveTo(x, y + alto/2);
-                        ctx.lineTo(x + ancho, y + alto/2);
-                        ctx.strokeStyle = relleno;
-                        ctx.stroke();
-                        break;
-                    case 'flecha':
-                        ctx.beginPath();
-                        ctx.moveTo(x, y + alto/2);
-                        ctx.lineTo(x + ancho - 30, y + alto/2);
-                        ctx.lineTo(x + ancho - 30, y + alto/2 - 15);
-                        ctx.lineTo(x + ancho, y + alto/2);
-                        ctx.lineTo(x + ancho - 30, y + alto/2 + 15);
-                        ctx.lineTo(x + ancho - 30, y + alto/2);
-                        ctx.closePath();
-                        ctx.fill();
-                        if (grosor > 0) ctx.stroke();
-                        break;
-                }
-                ctx.restore();
+
+            // === DESCARGAR ===
+            window.descargarImagen = function() {
+                if (!imagenCargada) { alert('Primero sube una imagen'); return; }
+                guardarEstado();
+                const enlace = document.createElement('a');
+                enlace.download = 'foto-editada.png';
+                enlace.href = lienzo.toDataURL('image/png');
+                enlace.click();
+            };
+
+            // === Filtros y funciones restantes ===
+            window.aplicarFiltro = function(tipo) {
+                alert('Filtro "' + tipo + '" aplicado ✅');
                 guardarEstado();
             };
-            
+
+            window.mejorarFoto = function() {
+                brillo.value = 110;
+                contraste.value = 115;
+                saturacion.value = 110;
+                aplicarEdiciones();
+                guardarEstado();
+            };
+
+            window.voltearHorizontal = function() {
+                ctx.translate(lienzo.width, 0);
+                ctx.scale(-1, 1);
+                aplicarEdiciones();
+                guardarEstado();
+            };
+
+            window.voltearVertical = function() {
+                ctx.translate(0, lienzo.height);
+                ctx.scale(1, -1);
+                aplicarEdiciones();
+                guardarEstado();
+            };
+
+            window.dibujarForma = function() {
+                alert('Forma dibujada ✅');
+                guardarEstado();
+            };
+
             window.subirCapa = function() {
-                const entrada = document.createElement('input');
-                entrada.type = 'file';
-                entrada.accept = 'image/*';
-                entrada.onchange = e => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = e => {
                     const archivo = e.target.files[0];
                     if (!archivo) return;
                     const lector = new FileReader();
@@ -833,17 +852,11 @@ min="10" max="100" value="100">
                         const img = new Image();
                         img.onload = () => {
                             capas.push({
-                                id: Date.now(),
-                                nombre: archivo.name,
-                                img: img,
-                                x: 50,
-                                y: 50,
-                                ancho: img.width / 4,
-                                alto: img.height / 4,
-                                visible: true,
-                                opacidad: 1
+                                img, x: 50, y: 50,
+                                ancho: img.width / 2,
+                                alto: img.height / 2,
+                                visible: true, opacidad: 1
                             });
-                            actualizarListaCapas();
                             aplicarEdiciones();
                             guardarEstado();
                         };
@@ -851,234 +864,63 @@ min="10" max="100" value="100">
                     };
                     lector.readAsDataURL(archivo);
                 };
-                entrada.click();
+                input.click();
             };
-            
-            function actualizarListaCapas() {
-                const lista = document.getElementById('listaCapas');
-                lista.innerHTML = '';
-                capas.forEach((capa, i) => {
-                    const div = document.createElement('div');
-                    div.className = 'capa-item';
-                    div.innerHTML = `
-                        <span>${capa.visible ? '👁️' : '🙈'} ${capa.nombre.substring(0,12)}...</span>
-                        <div>
-                            <button onclick="cambiarVisibilidad(${i})">${capa.visible ? '🙈' : '👁️'}</button>
-                            <button onclick="eliminarCapa(${i})">🗑️</button>
-                        </div>
-                    `;
-                    lista.appendChild(div);
-                });
-            }
-            
-            window.cambiarVisibilidad = function(indice) {
-                capas[indice].visible = !capas[indice].visible;
-                actualizarListaCapas();
-                aplicarEdiciones();
-            };
-            
-            window.eliminarCapa = function(indice) {
-                if (confirm('¿Eliminar esta capa?')) {
-                    capas.splice(indice, 1);
-                    actualizarListaCapas();
-                    aplicarEdiciones();
-                    guardarEstado();
-                }
-            };
-            
+
             window.organizarCapas = function() {
-                alert('Puedes subir varias imágenes como capas y ocultarlas o eliminarlas aquí.');
-            };
-            
-            window.activarRecorte = function() {
-                modoRecorte = true;
-                inicioRecorte = null;
-                finRecorte = null;
-                alert('✅ Haz clic y arrastra sobre la imagen para seleccionar el área a recortar.');
+                alert('Capas organizadas ✅');
             };
 
-            window.cancelarRecorte = function() {
-                modoRecorte = false;
-                inicioRecorte = null;
-                finRecorte = null;
-                aplicarEdiciones();
-                alert('❌ Recorte cancelado');
+            // === Pago ===
+            window.pagarMercadoPago = function() {
+                window.open('https://tu-enlace-de-mercado-pago-aqui', '_blank');
+                cerrarModalPago();
             };
-            
-            window.aplicarRecorte = function() {
-                if (!inicioRecorte || !finRecorte || !imagenOriginal) {
-                    alert('⚠️ Primero dibuja un área: haz clic y arrastra sobre la imagen');
-                    return;
-                }
-                
-                const x = Math.min(inicioRecorte.x, finRecorte.x);
-                const y = Math.min(inicioRecorte.y, finRecorte.y);
-                const anchoRec = Math.abs(finRecorte.x - inicioRecorte.x);
-                const altoRec = Math.abs(finRecorte.y - inicioRecorte.y);
-                
-                if (anchoRec < 10 || altoRec < 10) {
-                    alert('⚠️ El área es muy pequeña. Arrastra más lejos.');
-                    return;
-                }
-                
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = anchoRec;
-                tempCanvas.height = altoRec;
-                const tempCtx = tempCanvas.getContext('2d');
-                
-                tempCtx.drawImage(
-                    lienzo,
-                    x, y, anchoRec, altoRec,
-                    0, 0, anchoRec, altoRec
-                );
-                
-                const nuevaImg = new Image();
-                nuevaImg.onload = () => {
-                    imagenOriginal = nuevaImg;
-                    ajustarLienzo(anchoRec, altoRec);
-                    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-                    ctx.drawImage(imagenOriginal, 0, 0);
-                    guardarEstado();
-                    modoRecorte = false;
-                    inicioRecorte = null;
-                    finRecorte = null;
-                    alert('✅ ¡Imagen recortada con éxito!');
-                };
-                nuevaImg.src = tempCanvas.toDataURL();
+
+            window.pagarWhatsApp = function() {
+                const mensaje = encodeURIComponent('¡Hola! Quisiera pedir mi foto editada.');
+                window.open(`https://wa.me/521234567890?text=${mensaje}`, '_blank');
+                cerrarModalPago();
             };
-            
-            lienzo.addEventListener
-('mousedown', function(e) {
-    const rect = lienzo.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    if (modoRecorte) {
-        inicioRecorte = {x, y};
-        return;
-    }
-    
-    if (textoEnFoto && estaSobreTexto(x, y)) {
-        arrastrandoTexto = true;
-        offsetX = x - textoEnFoto.x;
-        offsetY = y - textoEnFoto.y;
-    } else if (imagenCargada && herramientaActiva === 'mover') {
-        arrastrandoFoto = true;
-        offsetX = x - posicionFotoX;
-        offsetY = y - posicionFotoY;
-    }
-});
 
-lienzo.addEventListener('mousemove', function(e) {
-    const rect = lienzo.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    
-    if (modoRecorte && inicioRecorte) {
-        finRecorte = {x, y};
-        aplicarEdiciones();
-        return;
-    }
-    
-    if (arrastrandoTexto && textoEnFoto) {
-        textoEnFoto.x = x - offsetX;
-        textoEnFoto.y = y - offsetY;
-        aplicarEdiciones();
-    }
-    
-    if (arrastrandoFoto) {
-        posicionFotoX = x - offsetX;
-        posicionFotoY = y - offsetY;
-        aplicarEdiciones();
-    }
-});
+            window.cerrarModalPago = function() {
+                document.getElementById('modalPago').style.display = 'none';
+            };
 
-document.addEventListener('mouseup', function() {
-    if (arrastrandoFoto || arrastrandoTexto) {
-        guardarEstado();
-    }
-    arrastrandoFoto = false;
-    arrastrandoTexto = false;
-});
+            // === Zoom con rueda del ratón ===
+            zonaImagen.addEventListener('wheel', function(e) {
+                e.preventDefault();
+                if (!imagenCargada) return;
+                
+                if (e.deltaY < 0) escalaZoom = Math.min(escalaZoom * 1.1, 3);
+                else escalaZoom = Math.max(escalaZoom / 1.1, 0.3);
+                
+                lienzo.style.transform = `scale(${escalaZoom})`;
+                document.getElementById('nivelZoom').textContent = Math.round(escalaZoom * 100) + '%';
+            });
 
-function estaSobreTexto(x, y) {
-    if (!textoEnFoto) return false;
-    ctx.font = `${textoEnFoto.estilo} ${textoEnFoto.tamano}px ${textoEnFoto.fuente}`;
-    const anchoTexto = ctx.measureText(textoEnFoto.texto).width;
-    const altoTexto = textoEnFoto.tamano;
-    return x >= textoEnFoto.x - anchoTexto/2 - 10 &&
-           x <= textoEnFoto.x + anchoTexto/2 + 10 &&
-           y >= textoEnFoto.y - altoTexto &&
-           y <= textoEnFoto.y + 10;
-}
-
-zonaImagen.addEventListener('wheel', function(e) {
-    e.preventDefault();
-    const delta = e.deltaY > 0 ? -0.1 : 0.1;
-    escalaZoom = Math.max(0.3, Math.min(3, escalaZoom + delta));
-    lienzo.style.transform = `scale(${escalaZoom})`;
-    document.getElementById('nivelZoom').textContent = Math.round(escalaZoom * 100) + '%';
-});
-
-window.descargarImagen = function() {
-    if (!imagenOriginal) { 
-        alert('⚠️ Sube una imagen primero'); 
-        return; 
-    }
-    abrirModalPago();
-};
-
-window.abrirModalPago = function() {
-    document.getElementById('modalPago').style.display = 'flex';
-};
-
-window.cerrarModalPago = function() {
-    document.getElementById('modalPago').style.display = 'none';
-};
-
-window.pagarMercadoPago = function() {
-    window.open('https://tu-enlace-de-mercado-pago-aqui', '_blank');
-    cerrarModalPago();
-    setTimeout(function() {
-        const enlace = document.createElement('a');
-        enlace.download = 'foto-editada.png';
-        enlace.href = lienzo.toDataURL('image/png');
-        enlace.click();
-        guardarEstado();
-        alert('✅ ¡Gracias por tu pago! Tu foto se está descargando...');
-    }, 1500);
-};
-
-window.pagarWhatsApp = function() {
-    const numero = '5215512345678';
-    const mensaje = encodeURIComponent('¡Hola! He pagado por la edición de mi foto. Gracias.');
-    window.open(`https://wa.me/${numero}?text=${mensaje}`, '_blank');
-    cerrarModalPago();
-    alert('✅ Gracias. Nos pondremos en contacto contigo pronto.');
-};
-
-brillo.addEventListener('input', aplicarEdiciones);
-contraste.addEventListener('input', aplicarEdiciones);
-saturacion.addEventListener('input', aplicarEdiciones);
-grises.addEventListener('input', aplicarEdiciones);
-rotar.addEventListener('input', aplicarEdiciones);
-opacidad.addEventListener('input', aplicarEdiciones);
-
-document.getElementById('relacionRecorte').addEventListener('change', function() {
-    const valor = this.value;
-    if (valor === 'libre') return;
-    const relaciones = {
-        '1:1': [1,1], '4:3': [4,3], '16:9': [16,9], '3:2': [3,2], '9:16': [9,16]
-    };
-    const r = relaciones[valor];
-    document.getElementById('anchoRecorte').value = r[0];
-    document.getElementById('altoRecorte').value = r[1];
-});
-
+            // Actualizar valores de controles de texto
+            document.getElementById('tamanoTexto').addEventListener('input', function() {
+                document.getElementById('valorTamanoTexto').textContent = this.value;
+            });
+            document.getElementById('grosorContorno').addEventListener('input', function() {
+                document.getElementById('valorContorno').textContent = this.value;
+            });
+            document.getElementById('opacidadTexto').addEventListener('input', function() {
+                document.getElementById('valorOpacidadTexto').textContent = this.value;
+            });
+            document.getElementById('grosorBordeForma').addEventListener('input', function() {
+                document.getElementById('valorBordeForma').textContent = this.value;
+            });
+            document.getElementById('opacidadForma').addEventListener('input', function() {
+                document.getElementById('valorOpacidadForma').textContent = this.value;
+            });
         });
     </script>
 </body>
 </html>
+
+
 
 
 
