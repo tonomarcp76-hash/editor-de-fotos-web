@@ -97,18 +97,21 @@
             position: relative;
             border: 2px dashed rgba(255,255,255,0.2);
         }
-        .zona-imagen canvas { max-width: 100%; cursor: move; }
-        .mensaje-vacio { color: #888; text-align: center; }
-        .filtros-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem; margin-top: 0.5rem; }
-        .filtro-btn {
-            padding: 0.5rem;
-            background: rgba(255,255,255,0.08);
-            border: none;
-            color: white;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 0.8rem;
-        }
+       .zona-imagen {
+    background: rgba(0,0,0,0.3);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 600px;
+    max-width: 1000px;
+    width: 100%;
+    margin: 0 auto;
+    overflow: auto;
+    position: relative;
+    border: 2px dashed rgba(255,255,255,0.2);
+}
+
         .filtro-btn:hover { background: #3498db; }
         .herramientas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
         .herramienta {
