@@ -182,7 +182,6 @@
                 <input type="file" id="subirFoto" accept="image/*" class="oculto">
                 <button class="btn btn-azul" onclick="document.getElementById('subirFoto').click()">📤 Subir Imagen</button>
                 <button class="btn btn-verde" onclick="descargarImagen()">💾 Descargar</button>
-                <button class="btn btn-naranja" onclick="abrirModalPago()">💳 Versión Premium</button>
                 <button class="btn btn-rojo" onclick="quitarFoto()">❌ Quitar Foto</button>
                 <hr style="margin: 0.8rem 0; border: none; border-top: 1px solid #333;">
 
@@ -314,9 +313,10 @@
                     </div>
                     <div class="control-group">
                         <label>Opacidad: <span id="valorOpacidadTexto">100</span>%</label>
-                        <input type="range" id="opacidadTexto" min="10" max="100" value="100">
+                        <input type="range" id="opacidadTexto"
+min="10" max="100" value="100">
                     </div>
-                                        <button class="btn btn-azul" onclick="agregarTexto()">✍️ Agregar Texto</button>
+                    <button class="btn btn-azul" onclick="agregarTexto()">✍️ Agregar Texto</button>
                 </div>
 
                 <!-- Formas -->
@@ -410,11 +410,11 @@
     <div class="modal" id="modalPago">
         <div class="modal-contenido">
             <h2>💳 ¡Tu foto está lista!</h2>
-            <p>Descarga en alta calidad y desbloquea funciones premium:</p>
+            <p>Realiza el pago para descargar tu imagen en alta calidad:</p>
             <div style="font-size: 2rem; color: #27ae60; font-weight: bold; margin: 1rem 0;">$25.00 MXN</div>
             
             <button class="btn btn-verde" onclick="pagarMercadoPago()">💳 Pagar con Mercado Pago</button>
-            <button class="btn" onclick="pagarWhatsApp()">💬 Pedir por WhatsApp</button>
+            <button class="btn btn-azul" onclick="pagarWhatsApp()">💬 Pedir por WhatsApp</button>
             <button class="btn btn-rojo" onclick="cerrarModalPago()">❌ Cancelar</button>
         </div>
     </div>
@@ -450,10 +450,8 @@
             const opacidad = document.getElementById('opacidad');
             const colorFondo = document.getElementById('colorFondo');
             
-            // Inicializar
             colorFondo.addEventListener('input', () => zonaImagen.style.backgroundColor = colorFondo.value);
             
-            // Cambiar pestañas
             document.querySelectorAll('.tab').forEach(tab => {
                 tab.addEventListener('click', () => {
                     document.querySelectorAll('.tab').forEach(t => t.classList.remove('activa'));
@@ -463,7 +461,6 @@
                 });
             });
             
-            // Cambiar herramienta
             document.querySelectorAll('.herramienta').forEach(btn => {
                 btn.addEventListener('click', () => {
                     document.querySelectorAll('.herramienta').forEach(b => b.classList.remove('activa'));
@@ -474,7 +471,6 @@
                 });
             });
             
-            // Subir imagen
             subirFoto.addEventListener('change', function(e) {
                 const archivo = e.target.files[0];
                 if (!archivo) return;
@@ -553,7 +549,6 @@
                 });
                 ctx.globalAlpha = 1;
                 
-                // Dibujar rectángulo de recorte
                 if (modoRecorte && inicioRecorte && finRecorte) {
                     ctx.save();
                     ctx.strokeStyle = '#ffffff';
@@ -619,7 +614,6 @@
                 aplicarEdiciones();
             };
 
-            // Quitar foto
             window.quitarFoto = function() {
                 if(confirm('¿Quieres quitar la foto y empezar de nuevo?')){
                     imagenOriginal = null;
@@ -710,7 +704,6 @@
                 guardarEstado();
             };
             
-            // Texto
             document.getElementById('tamanoTexto').addEventListener('input', e => {
                 document.getElementById('valorTamanoTexto').textContent = e.target.value;
             });
@@ -739,6 +732,7 @@
                 };
                 aplicarEdiciones();
                 guardarEstado();
+                document.getElementById('textoAgregar').value = '';
             };
             
             function dibujarTextoEnLienzo() {
@@ -759,7 +753,6 @@
                 ctx.restore();
             }
             
-            // Formas
             document.getElementById('grosorBordeForma').addEventListener('input', e => {
                 document.getElementById('valorBordeForma').textContent = e.target.value;
             });
@@ -828,7 +821,6 @@
                 guardarEstado();
             };
             
-            // Capas
             window.subirCapa = function() {
                 const entrada = document.createElement('input');
                 entrada.type = 'file';
@@ -853,6 +845,7 @@
                             });
                             actualizarListaCapas();
                             aplicarEdiciones();
+                            guardarEstado();
                         };
                         img.src = evt.target.result;
                     };
@@ -897,185 +890,191 @@
                 alert('Puedes subir varias imágenes como capas y ocultarlas o eliminarlas aquí.');
             };
             
-            // Recorte
             window.activarRecorte = function() {
                 modoRecorte = true;
                 inicioRecorte = null;
                 finRecorte = null;
-                alert('Haz clic y arrastra sobre la imagen para seleccionar el área a recortar.');
+                alert('✅ Haz clic y arrastra sobre la imagen para seleccionar el área a recortar.');
+            };
+
+            window.cancelarRecorte = function() {
+                modoRecorte = false;
+                inicioRecorte = null;
+                finRecorte = null;
+                aplicarEdiciones();
+                alert('❌ Recorte cancelado');
             };
             
-          window.aplicarRecorte = function() {
-    if (!inicioRecorte || !finRecorte || !imagenOriginal) {
-        alert('⚠️ Primero dibuja un área: haz clic y arrastra sobre la imagen');
+            window.aplicarRecorte = function() {
+                if (!inicioRecorte || !finRecorte || !imagenOriginal) {
+                    alert('⚠️ Primero dibuja un área: haz clic y arrastra sobre la imagen');
+                    return;
+                }
+                
+                const x = Math.min(inicioRecorte.x, finRecorte.x);
+                const y = Math.min(inicioRecorte.y, finRecorte.y);
+                const anchoRec = Math.abs(finRecorte.x - inicioRecorte.x);
+                const altoRec = Math.abs(finRecorte.y - inicioRecorte.y);
+                
+                if (anchoRec < 10 || altoRec < 10) {
+                    alert('⚠️ El área es muy pequeña. Arrastra más lejos.');
+                    return;
+                }
+                
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = anchoRec;
+                tempCanvas.height = altoRec;
+                const tempCtx = tempCanvas.getContext('2d');
+                
+                tempCtx.drawImage(
+                    lienzo,
+                    x, y, anchoRec, altoRec,
+                    0, 0, anchoRec, altoRec
+                );
+                
+                const nuevaImg = new Image();
+                nuevaImg.onload = () => {
+                    imagenOriginal = nuevaImg;
+                    ajustarLienzo(anchoRec, altoRec);
+                    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+                    ctx.drawImage(imagenOriginal, 0, 0);
+                    guardarEstado();
+                    modoRecorte = false;
+                    inicioRecorte = null;
+                    finRecorte = null;
+                    alert('✅ ¡Imagen recortada con éxito!');
+                };
+                nuevaImg.src = tempCanvas.toDataURL();
+            };
+            
+            lienzo.addEventListener
+('mousedown', function(e) {
+    const rect = lienzo.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    if (modoRecorte) {
+        inicioRecorte = {x, y};
         return;
     }
     
-    const x = Math.min(inicioRecorte.x, finRecorte.x);
-    const y = Math.min(inicioRecorte.y, finRecorte.y);
-    const anchoRec = Math.abs(finRecorte.x - inicioRecorte.x);
-    const altoRec = Math.abs(finRecorte.y - inicioRecorte.y);
+    if (textoEnFoto && estaSobreTexto(x, y)) {
+        arrastrandoTexto = true;
+        offsetX = x - textoEnFoto.x;
+        offsetY = y - textoEnFoto.y;
+    } else if (imagenCargada && herramientaActiva === 'mover') {
+        arrastrandoFoto = true;
+        offsetX = x - posicionFotoX;
+        offsetY = y - posicionFotoY;
+    }
+});
+
+lienzo.addEventListener('mousemove', function(e) {
+    const rect = lienzo.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
     
-    if (anchoRec < 10 || altoRec < 10) {
-        alert('⚠️ El área es muy pequeña. Arrastra más lejos.');
+    if (modoRecorte && inicioRecorte) {
+        finRecorte = {x, y};
+        aplicarEdiciones();
         return;
     }
     
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = anchoRec;
-    tempCanvas.height = altoRec;
-    const tempCtx = tempCanvas.getContext('2d');
+    if (arrastrandoTexto && textoEnFoto) {
+        textoEnFoto.x = x - offsetX;
+        textoEnFoto.y = y - offsetY;
+        aplicarEdiciones();
+    }
     
-    tempCtx.drawImage(
-        lienzo,
-        x, y, anchoRec, altoRec,
-        0, 0, anchoRec, altoRec
-    );
-    
-    const nuevaImg = new Image();
-    nuevaImg.onload = () => {
-        imagenOriginal = nuevaImg;
-        ajustarLienzo(anchoRec, altoRec);
-        ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-        ctx.drawImage(imagenOriginal, 0, 0);
+    if (arrastrandoFoto) {
+        posicionFotoX = x - offsetX;
+        posicionFotoY = y - offsetY;
+        aplicarEdiciones();
+    }
+});
+
+document.addEventListener('mouseup', function() {
+    if (arrastrandoFoto || arrastrandoTexto) {
         guardarEstado();
-        modoRecorte = false;
-        inicioRecorte = null;
-        finRecorte = null;
-        alert('✅ ¡Imagen recortada con éxito!');
-    };
-    nuevaImg.src = tempCanvas.toDataURL();
+    }
+    arrastrandoFoto = false;
+    arrastrandoTexto = false;
+});
+
+function estaSobreTexto(x, y) {
+    if (!textoEnFoto) return false;
+    ctx.font = `${textoEnFoto.estilo} ${textoEnFoto.tamano}px ${textoEnFoto.fuente}`;
+    const anchoTexto = ctx.measureText(textoEnFoto.texto).width;
+    const altoTexto = textoEnFoto.tamano;
+    return x >= textoEnFoto.x - anchoTexto/2 - 10 &&
+           x <= textoEnFoto.x + anchoTexto/2 + 10 &&
+           y >= textoEnFoto.y - altoTexto &&
+           y <= textoEnFoto.y + 10;
+}
+
+zonaImagen.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    escalaZoom = Math.max(0.3, Math.min(3, escalaZoom + delta));
+    lienzo.style.transform = `scale(${escalaZoom})`;
+    document.getElementById('nivelZoom').textContent = Math.round(escalaZoom * 100) + '%';
+});
+
+window.descargarImagen = function() {
+    if (!imagenOriginal) { 
+        alert('⚠️ Sube una imagen primero'); 
+        return; 
+    }
+    abrirModalPago();
 };
 
-            
-            // Eventos del ratón
-            lienzo.addEventListener('mousedown', function(e) {
-                const rect = lienzo.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                
-                if (modoRecorte) {
-                    inicioRecorte = {x, y};
-                    return;
-                }
-                
-                if (textoEnFoto && estaSobreTexto(x, y)) {
-                    arrastrandoTexto = true;
-                    offsetX = x - textoEnFoto.x;
-                    offsetY = y - textoEnFoto.y;
-                } else if (imagenCargada && herramientaActiva === 'mover') {
-                    arrastrandoFoto = true;
-                    offsetX = x - posicionFotoX;
-                    offsetY = y - posicionFotoY;
-                }
-            });
-            
-            lienzo.addEventListener('mousemove', function(e) {
-                const rect = lienzo.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                
-                if (modoRecorte && inicioRecorte) {
-                    finRecorte = {x, y};
-                    aplicarEdiciones();
-                    return;
-                }
-                
-                if (arrastrandoTexto && textoEnFoto) {
-                    textoEnFoto.x = x - offsetX;
-                    textoEnFoto.y = y - offsetY;
-                    aplicarEdiciones();
-                }
-                
-                if (arrastrandoFoto) {
-                    posicionFotoX = x - offsetX;
-                    posicionFotoY = y - offsetY;
-                    aplicarEdiciones();
-                }
-            });
-            
-            document.addEventListener('mouseup', function() {
-                if (arrastrandoFoto || arrastrandoTexto) {
-                    guardarEstado();
-                }
-                arrastrandoFoto = false;
-                arrastrandoTexto = false;
-            });
-            
-            function estaSobreTexto(x, y) {
-                if (!textoEnFoto) return false;
-                ctx.font = `${textoEnFoto.estilo} ${textoEnFoto.tamano}px ${textoEnFoto.fuente}`;
-                const anchoTexto = ctx.measureText(textoEnFoto.texto).width;
-                const altoTexto = textoEnFoto.tamano;
-                return x >= textoEnFoto.x - anchoTexto/2 - 10 &&
-                       x <= textoEnFoto.x + anchoTexto/2 + 10 &&
-                       y >= textoEnFoto.y - altoTexto &&
-                       y <= textoEnFoto.y + 10;
-            }
-            
-            // Zoom con rueda del ratón
-            zonaImagen.addEventListener('wheel', function(e) {
-                e.preventDefault();
-                const delta = e.deltaY > 0 ? -0.1 : 0.1;
-                escalaZoom = Math.max(0.3, Math.min(3, escalaZoom + delta));
-                lienzo.style.transform = `scale(${escalaZoom})`;
-                document.getElementById('nivelZoom').textContent = Math.round(escalaZoom * 100) + '%';
-            });
-            
-            // Descargar imagen
-            window.descargarImagen = function() {
-                if (!imagenOriginal) { alert('Sube una imagen primero'); return; }
-                
-                const enlace = document.createElement('a');
-                enlace.download = 'foto-editada.png';
-                enlace.href = lienzo.toDataURL('image/png');
-                enlace.click();
-                guardarEstado();
-            };
-            
-            // Modal de pago
-            window.abrirModalPago = function() {
-                document.getElementById('modalPago').style.display = 'flex';
-            };
-            
-            window.cerrarModalPago = function() {
-                document.getElementById('modalPago').style.display = 'none';
-            };
-            
-            window.pagarMercadoPago = function() {
-                // Aquí va tu enlace real de Mercado Pago
-                window.open('https://tu-enlace-mercado-pago.com', '_blank');
-                cerrarModalPago();
-                alert('✅ Después de pagar, avísame y te envío la foto en alta calidad por WhatsApp');
-            };
-            
-            window.pagarWhatsApp = function() {
-                const numero = '5215512345678'; // Tu número de WhatsApp
-                const mensaje = encodeURIComponent('¡Hola! Quiero pagar por descargar mi foto editada.');
-                window.open(`https://wa.me/${numero}?text=${mensaje}`, '_blank');
-                cerrarModalPago();
-            };
-            
-            // Actualizar ediciones en tiempo real
-            brillo.addEventListener('input', aplicarEdiciones);
-            contraste.addEventListener('input', aplicarEdiciones);
-            saturacion.addEventListener('input', aplicarEdiciones);
-            grises.addEventListener('input', aplicarEdiciones);
-            rotar.addEventListener('input', aplicarEdiciones);
-            opacidad.addEventListener('input', aplicarEdiciones);
-            
-            // Relacion recorte
-            document.getElementById('relacionRecorte').addEventListener('change', function() {
-                const valor = this.value;
-                if (valor === 'libre') return;
-                const relaciones = {
-                    '1:1': [1,1], '4:3': [4,3], '16:9': [16,9], '3:2': [3,2], '9:16': [9,16]
-                };
-                const r = relaciones[valor];
-                document.getElementById('anchoRecorte').value = r[0];
-                document.getElementById('altoRecorte').value = r[1];
-            });
-            
+window.abrirModalPago = function() {
+    document.getElementById('modalPago').style.display = 'flex';
+};
+
+window.cerrarModalPago = function() {
+    document.getElementById('modalPago').style.display = 'none';
+};
+
+window.pagarMercadoPago = function() {
+    window.open('https://tu-enlace-de-mercado-pago-aqui', '_blank');
+    cerrarModalPago();
+    setTimeout(function() {
+        const enlace = document.createElement('a');
+        enlace.download = 'foto-editada.png';
+        enlace.href = lienzo.toDataURL('image/png');
+        enlace.click();
+        guardarEstado();
+        alert('✅ ¡Gracias por tu pago! Tu foto se está descargando...');
+    }, 1500);
+};
+
+window.pagarWhatsApp = function() {
+    const numero = '5215512345678';
+    const mensaje = encodeURIComponent('¡Hola! He pagado por la edición de mi foto. Gracias.');
+    window.open(`https://wa.me/${numero}?text=${mensaje}`, '_blank');
+    cerrarModalPago();
+    alert('✅ Gracias. Nos pondremos en contacto contigo pronto.');
+};
+
+brillo.addEventListener('input', aplicarEdiciones);
+contraste.addEventListener('input', aplicarEdiciones);
+saturacion.addEventListener('input', aplicarEdiciones);
+grises.addEventListener('input', aplicarEdiciones);
+rotar.addEventListener('input', aplicarEdiciones);
+opacidad.addEventListener('input', aplicarEdiciones);
+
+document.getElementById('relacionRecorte').addEventListener('change', function() {
+    const valor = this.value;
+    if (valor === 'libre') return;
+    const relaciones = {
+        '1:1': [1,1], '4:3': [4,3], '16:9': [16,9], '3:2': [3,2], '9:16': [9,16]
+    };
+    const r = relaciones[valor];
+    document.getElementById('anchoRecorte').value = r[0];
+    document.getElementById('altoRecorte').value = r[1];
+});
+
         });
     </script>
 </body>
