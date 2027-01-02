@@ -905,46 +905,48 @@
                 alert('Haz clic y arrastra sobre la imagen para seleccionar el área a recortar.');
             };
             
-            window.aplicarRecorte = function() {
-                if (!inicioRecorte || !finRecorte || !imagenOriginal) return;
-                
-                const x = Math.min(inicioRecorte.x, finRecorte.x);
-                const y = Math.min(inicioRecorte.y, finRecorte.y);
-                const anchoRec = Math.abs(finRecorte.x - inicioRecorte.x);
-                const altoRec = Math.abs(finRecorte.y - inicioRecorte.y);
-                
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = anchoRec;
-                tempCanvas.height = altoRec;
-                const tempCtx = tempCanvas.getContext('2d');
-                
-                tempCtx.clearRect(0,0,anchoRec,altoRec);
-                tempCtx.drawImage(
-                    lienzo,
-                    x, y, anchoRec, altoRec,
-                    0, 0, anchoRec, altoRec
-                );
-                
-                const nuevaImg = new Image();
-                nuevaImg.onload = () => {
-                    imagenOriginal = nuevaImg;
-                    ajustarLienzo(anchoRec, altoRec);
-                    ctx.clearRect(0, 0, lienzo.width, lienzo.height);
-                    ctx.drawImage(imagenOriginal, 0, 0);
-                    guardarEstado();
-                    modoRecorte = false;
-                    inicioRecorte = null;
-                    finRecorte = null;
-                };
-                nuevaImg.src = tempCanvas.toDataURL();
-            };
-            
-            window.cancelarRecorte = function() {
-                modoRecorte = false;
-                inicioRecorte = null;
-                finRecorte = null;
-                aplicarEdiciones();
-            };
+          window.aplicarRecorte = function() {
+    if (!inicioRecorte || !finRecorte || !imagenOriginal) {
+        alert('⚠️ Primero dibuja un área: haz clic y arrastra sobre la imagen');
+        return;
+    }
+    
+    const x = Math.min(inicioRecorte.x, finRecorte.x);
+    const y = Math.min(inicioRecorte.y, finRecorte.y);
+    const anchoRec = Math.abs(finRecorte.x - inicioRecorte.x);
+    const altoRec = Math.abs(finRecorte.y - inicioRecorte.y);
+    
+    if (anchoRec < 10 || altoRec < 10) {
+        alert('⚠️ El área es muy pequeña. Arrastra más lejos.');
+        return;
+    }
+    
+    const tempCanvas = document.createElement('canvas');
+    tempCanvas.width = anchoRec;
+    tempCanvas.height = altoRec;
+    const tempCtx = tempCanvas.getContext('2d');
+    
+    tempCtx.drawImage(
+        lienzo,
+        x, y, anchoRec, altoRec,
+        0, 0, anchoRec, altoRec
+    );
+    
+    const nuevaImg = new Image();
+    nuevaImg.onload = () => {
+        imagenOriginal = nuevaImg;
+        ajustarLienzo(anchoRec, altoRec);
+        ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+        ctx.drawImage(imagenOriginal, 0, 0);
+        guardarEstado();
+        modoRecorte = false;
+        inicioRecorte = null;
+        finRecorte = null;
+        alert('✅ ¡Imagen recortada con éxito!');
+    };
+    nuevaImg.src = tempCanvas.toDataURL();
+};
+
             
             // Eventos del ratón
             lienzo.addEventListener('mousedown', function(e) {
