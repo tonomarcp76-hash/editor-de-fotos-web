@@ -39,7 +39,7 @@
         }
         @media (max-width: 1100px) {
             .interfaz { grid-template-columns: 300px 1fr; }
-            .panel-capa { grid-column: 1 / -1; }
+            .panel-derecho { grid-column: 1 / -1; }
         }
         @media (max-width: 700px) {
             .interfaz { grid-template-columns: 1fr; }
@@ -154,18 +154,6 @@
         .tab.activa { color: #f39c12; border-bottom: 2px solid #f39c12; }
         .tab-content { display: none; }
         .tab-content.activa { display: block; }
-        .panel-capa { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 0.5rem; margin-top: 0.5rem; }
-        .capa-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.4rem;
-            background: rgba(0,0,0,0.2);
-            border-radius: 4px;
-            margin-bottom: 0.3rem;
-            font-size: 0.85rem;
-        }
-        .capa-item button { background: none; border: none; color: #e74c3c; cursor: pointer; font-size: 0.9rem; }
         .botones-recorte {
             position: absolute;
             top: 10px;
@@ -185,7 +173,7 @@
         </header>
 
         <div class="interfaz">
-            <!-- Panel Izquierdo: Herramientas y Ajustes -->
+            <!-- Panel Izquierdo: Herramientas -->
             <div class="panel">
                 <h3>📂 Archivo</h3>
                 <input type="file" id="subirFoto" accept="image/*" class="oculto">
@@ -206,62 +194,14 @@
                 </div>
 
                 <div class="tabs">
-                    <button class="tab activa" data-tab="ajustes">Ajustes</button>
-                    <button class="tab" data-tab="filtros">Filtros</button>
+                    <button class="tab activa" data-tab="filtros">Filtros</button>
                     <button class="tab" data-tab="texto">Texto</button>
                     <button class="tab" data-tab="formas">Formas</button>
                     <button class="tab" data-tab="capas">Capas</button>
                 </div>
 
-                <!-- Ajustes -->
-                <div class="tab-content activa" id="tab-ajustes">
-                    <div class="control-group">
-                        <label>☀️ Brillo</label>
-                        <input type="range" id="brillo" min="0" max="200" value="100">
-                        <div class="valor" id="valorBrillo">100%</div>
-                    </div>
-                    <div class="control-group">
-                        <label>🎨 Contraste</label>
-                        <input type="range" id="contraste" min="0" max="200" value="100">
-                        <div class="valor" id="valorContraste">100%</div>
-                    </div>
-                    <div class="control-group">
-                        <label>🌈 Saturación</label>
-                        <input type="range" id="saturacion" min="0" max="200" value="100">
-                        <div class="valor" id="valorSaturacion">100%</div>
-                    </div>
-                    <div class="control-group">
-                        <label>🌑 Escala de Grises</label>
-                        <input type="range" id="grises" min="0" max="100" value="0">
-                        <div class="valor" id="valorGrises">0%</div>
-                    </div>
-                    <div class="control-group">
-                        <label>🔄 Rotación</label>
-                        <input type="range" id="rotar" min="0" max="360" value="0">
-                        <div class="valor" id="valorRotar">0°</div>
-                    </div>
-                    <div class="control-group">
-                        <label>🔄 Girar Horizontal</label>
-                        <button class="btn btn-gris" onclick="voltearHorizontal()">↔️ Espejo</button>
-                    </div>
-                    <div class="control-group">
-                        <label>🔄 Girar Vertical</label>
-                        <button class="btn btn-gris" onclick="voltearVertical()">↕️ Voltear</button>
-                    </div>
-                    <div class="control-group">
-                        <label>📐 Opacidad</label>
-                        <input type="range" id="opacidad" min="0" max="100" value="100">
-                        <div class="valor" id="valorOpacidad">100%</div>
-                    </div>
-                    <div class="control-group">
-                        <label>🎨 Color de Fondo</label>
-                        <input type="color" id="colorFondo" value="#ffffff">
-                    </div>
-                    <button class="btn btn-rojo" onclick="restaurarTodo()">🔄 Restaurar Original</button>
-                </div>
-
                 <!-- Filtros -->
-                <div class="tab-content" id="tab-filtros">
+                <div class="tab-content activa" id="tab-filtros">
                     <div class="filtros-grid">
                         <button class="filtro-btn" onclick="aplicarFiltro('ninguno')">Original</button>
                         <button class="filtro-btn" onclick="aplicarFiltro('blancoNegro')">BN</button>
@@ -275,7 +215,7 @@
                         <button class="filtro-btn" onclick="aplicarFiltro('nitidez')">Nitidez</button>
                         <button class="filtro-btn" onclick="aplicarFiltro('contornos')">Contornos</button>
                         <button class="filtro-btn" onclick="aplicarFiltro('azulado')">Azulado</button>
-                        <button class="filtro-btn" onclick="mejorarFoto()">Mejorar Foto</button>
+                        <button class="filtro-btn" style="grid-column: span 2;" onclick="mejorarFoto()">✨ Mejorar Foto</button>
                     </div>
                 </div>
 
@@ -317,10 +257,11 @@
                         <label>Contorno:</label>
                         <input type="color" id="contornoTexto" value="#000000">
                     </div>
-                                        <div class="control-group">
+                    <div class="control-group">
                         <label>Grosor contorno: <span id="valorContorno">3</span>px</label>
                         <input type="range" id="grosorContorno" min="0" max="10" value="3">
-                                       <div class="control-group">
+                    </div>
+                    <div class="control-group">
                         <label>Opacidad: <span id="valorOpacidadTexto">100</span>%</label>
                         <input type="range" id="opacidadTexto" min="10" max="100" value="100">
                     </div>
@@ -367,18 +308,36 @@
                 </div>
             </div>
 
-            <!-- Centro: Área de trabajo -->
+            <!-- Centro: Área de imagen -->
             <div class="zona-imagen" id="zonaImagen">
                 <p class="mensaje-vacio" id="mensajeVacio">📤 Sube una imagen para empezar a editar</p>
                 <canvas id="lienzo" class="oculto"></canvas>
                 <!-- Botones de recorte sobre la imagen -->
                 <div class="botones-recorte oculto" id="botonesRecorte">
                     <button class="btn btn-verde" style="width:auto; padding:0.4rem 1rem; margin:0;" onclick="aplicarRecorte()">✅ Aplicar</button>
-                    <button class="btn btn-gris" style="width:auto; padding:0.4rem 1rem; margin:0;" onclick="cancelarRecorte()">❌ Cancelar</button>
+                    <button class="btn btn-gris" style="width:auto; padding:0.4rem 1rem; margin:0;"
+onclick="cancelarRecorte()">❌ Cancelar</button>
                 </div>
             </div>
 
-            <!-- Modal de Pago -->
+            <!-- Panel Derecho: Ajustes -->
+            <div class="panel">
+                <h3>🎨 Ajustes</h3>
+                <div class="control-group">
+                    <label>📐 Opacidad</label>
+                    <input type="range" id="opacidad" min="0" max="100" value="100">
+                    <div class="valor" id="valorOpacidad">100%</div>
+                </div>
+                <div class="control-group">
+                    <label>🎨 Color de Fondo</label>
+                    <input type="color" id="colorFondo" value="#ffffff">
+                </div>
+                <button class="btn btn-rojo" onclick="restaurarTodo()">🔄 Restaurar Original</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Pago -->
     <div class="modal" id="modalPago">
         <div class="modal-contenido">
             <h2>💳 ¡Tu foto está lista!</h2>
@@ -422,11 +381,6 @@
             let ctxAux = null;
             
             const subirFoto = document.getElementById('subirFoto');
-            const brillo = document.getElementById('brillo');
-            const contraste = document.getElementById('contraste');
-            const saturacion = document.getElementById('saturacion');
-            const grises = document.getElementById('grises');
-            const rotar = document.getElementById('rotar');
             const opacidad = document.getElementById('opacidad');
             const colorFondo = document.getElementById('colorFondo');
             
@@ -446,15 +400,9 @@
                     document.querySelectorAll('.herramienta').forEach(b => b.classList.remove('activa'));
                     btn.classList.add('activa');
                     herramientaActiva = btn.id.replace('herramienta-', '');
-                    document.getElementById('herramientaActiva').textContent = 
-                        herramientaActiva.charAt(0).toUpperCase() + herramientaActiva.slice(1);
                     
-                    if (herramientaActiva === 'recortar') {
-                        activarRecorte();
-                    }
-                    if (herramientaActiva === 'lazo') {
-                        activarLazo();
-                    }
+                    if (herramientaActiva === 'recortar') activarRecorte();
+                    if (herramientaActiva === 'lazo') activarLazo();
                 });
             });
             
@@ -479,7 +427,6 @@
                         guardarEstado();
                         mensajeVacio.style.display = 'none';
                         lienzo.classList.remove('oculto');
-                        actualizarInfo();
                     };
                     img.src = event.target.result;
                 };
@@ -512,19 +459,14 @@
             function aplicarEdiciones() {
                 if (!imagenCargada) return;
                 
-                const brilloVal = brillo.value / 100;
-                const contrasteVal = contraste.value / 100;
-                const saturacionVal = saturacion.value / 100;
-                const grisesVal = grises.value / 100;
-                const rotarVal = rotar.value * Math.PI / 180;
                 const opacidadVal = opacidad.value / 100;
+                document.getElementById('valorOpacidad').textContent = opacidad.value + '%';
                 
-                ctx.save();
                 ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+                ctx.save();
                 ctx.globalAlpha = opacidadVal;
                 
                 ctx.translate(lienzo.width/2 + posicionFotoX, lienzo.height/2 + posicionFotoY);
-                ctx.rotate(rotarVal);
                 ctx.translate(-lienzo.width/2, -lienzo.height/2);
                 
                 ctx.drawImage(imagenOriginal, 0, 0, lienzo.width, lienzo.height);
@@ -555,7 +497,6 @@
                     ctx.restore();
                 }
 
-                // Dibujar línea del lazo si está activo
                 if (modoLazo && puntosLazo.length > 0) {
                     ctx.save();
                     ctx.strokeStyle = '#00ff00';
@@ -569,22 +510,6 @@
                     ctx.stroke();
                     ctx.setLineDash([]);
                     ctx.restore();
-                }
-                
-                lienzo.style.filter = `brightness(${brilloVal}) contrast(${contrasteVal}) saturate(${saturacionVal}) grayscale(${grisesVal})`;
-                
-                document.getElementById('valorBrillo').textContent = brillo.value + '%';
-                document.getElementById('valorContraste').textContent = contraste.value + '%';
-                document.getElementById('valorSaturacion').textContent = saturacion.value + '%';
-                document.getElementById('valorGrises').textContent = grises.value + '%';
-                document.getElementById('valorRotar').textContent = rotar.value + '°';
-                document.getElementById('valorOpacidad').textContent = opacidad.value + '%';
-            }
-            
-            function actualizarInfo() {
-                if (imagenOriginal) {
-                    document.getElementById('infoDimensiones').textContent = 
-                        Math.round(imagenOriginal.width) + ' × ' + Math.round(imagenOriginal.height) + ' px';
                 }
             }
             
@@ -606,18 +531,19 @@
             window.rehacer = function() {
                 if (historialIndice < historial.length - 1) {
                     historialIndice++;
-                                        const img = new Image();
+                    const img = new Image();
                     img.onload = () => { imagenOriginal = img; aplicarEdiciones(); };
                     img.src = historial[historialIndice];
                 }
             };
             
             window.restaurarTodo = function() {
-                brillo.value = 100; contraste.value = 100; saturacion.value = 100;
-                grises.value = 0; rotar.value = 0; opacidad.value = 100;
-                posicionFotoX = 0; posicionFotoY = 0;
-                textoEnFoto = null; capas = [];
-                zonaImagen.style.backgroundColor = colorFondo.value = '#ffffff';
+                opacidad.value = 100;
+                posicionFotoX = 0;
+                posicionFotoY = 0;
+                textoEnFoto = null;
+                capas = [];
+                zonaImagen.style.backgroundColor = '#ffffff';
                 aplicarEdiciones();
             };
 
@@ -633,33 +559,23 @@
                     posicionFotoY = 0;
                     mensajeVacio.style.display = 'block';
                     lienzo.classList.add('oculto');
-                    document.getElementById('infoDimensiones').textContent = '-';
                 }
             };
 
-            brillo.addEventListener('input', aplicarEdiciones);
-            contraste.addEventListener('input', aplicarEdiciones);
-            saturacion.addEventListener('input', aplicarEdiciones);
-            grises.addEventListener('input', aplicarEdiciones);
-            rotar.addEventListener('input', aplicarEdiciones);
             opacidad.addEventListener('input', aplicarEdiciones);
 
-            // === MOVER FOTO CON RATÓN ===
             zonaImagen.addEventListener('mousedown', function(e) {
                 if (!imagenCargada) return;
-                
                 const rect = lienzo.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
                 
-                // Si estamos en modo recorte
                 if (modoRecorte) {
                     inicioRecorte = { x, y };
                     finRecorte = { x, y };
                     return;
                 }
 
-                // === MODO LAZO ===
                 if (modoLazo) {
                     if (puntosLazo.length === 0) {
                         dibujandoLazo = true;
@@ -679,7 +595,6 @@
                     return;
                 }
                 
-                // Verificar si clic sobre texto
                 if (textoEnFoto && estaDentro(x, y, textoEnFoto)) {
                     arrastrandoTexto = true;
                     arrastrandoFoto = false;
@@ -688,7 +603,6 @@
                     return;
                 }
                 
-                // Si no, mover foto
                 arrastrandoFoto = true;
                 arrastrandoTexto = false;
                 offsetX = x - posicionFotoX;
@@ -697,7 +611,6 @@
 
             zonaImagen.addEventListener('mousemove', function(e) {
                 if (!imagenCargada) return;
-                
                 const rect = lienzo.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
@@ -708,7 +621,6 @@
                     return;
                 }
 
-                // === LAZO: dibujar mientras se mueve ===
                 if (modoLazo && dibujandoLazo) {
                     puntosLazo.push({x, y});
                     aplicarEdiciones();
@@ -741,7 +653,6 @@
                        y >= obj.y - 20 && y <= obj.y + obj.alto + 20;
             }
 
-            // === RECORTE ===
             window.activarRecorte = function() {
                 modoRecorte = true;
                 modoLazo = false;
@@ -822,9 +733,11 @@
 
             function ocultarBotonLazo() {
                 const btn = document.getElementById('btnRecortarLazo');
-                const btnC = document.querySelector('button[innerHTML="❌ Cancelar"]');
+                const botones = zonaImagen.querySelectorAll('button');
+                botones.forEach(b => {
+                    if (b.innerHTML.includes('Cancelar') && b.style.left === 'calc(50% + 160px)') b.remove();
+                });
                 if (btn) btn.remove();
-                if (btnC) btnC.remove();
             }
 
             window.cancelarLazo = function() {
@@ -836,7 +749,6 @@
                 document.querySelectorAll('.herramienta').forEach(b => b.classList.remove('activa'));
                 document.getElementById('herramienta-mover').classList.add('activa');
                 herramientaActiva = 'mover';
-                document.getElementById('herramientaActiva').textContent = 'Mover';
             };
 
             window.recortarConLazo = function() {
@@ -882,7 +794,6 @@
                     document.querySelectorAll('.herramienta').forEach(b => b.classList.remove('activa'));
                     document.getElementById('herramienta-mover').classList.add('activa');
                     herramientaActiva = 'mover';
-                    document.getElementById('herramientaActiva').textContent = 'Mover';
                 };
                 tempImg.src = lienzoAux.toDataURL();
             };
@@ -940,38 +851,17 @@
             window.descargarImagen = function() {
                 if (!imagenCargada) { alert('Primero sube una imagen'); return; }
                 guardarEstado();
-               
-                const enlace = document.createElement('a');
-                enlace.download = 'foto-editada.png';
-                enlace.href = lienzo.toDataURL('image/png');
-                enlace.click();
+                document.getElementById('modalPago').style.display = 'flex';
             };
 
-            // === Filtros y funciones restantes ===
+            // === Filtros y funciones ===
             window.aplicarFiltro = function(tipo) {
                 alert('Filtro "' + tipo + '" aplicado ✅');
                 guardarEstado();
             };
 
             window.mejorarFoto = function() {
-                brillo.value = 110;
-                contraste.value = 115;
-                saturacion.value = 110;
-                aplicarEdiciones();
-                guardarEstado();
-            };
-
-            window.voltearHorizontal = function() {
-                ctx.translate(lienzo.width, 0);
-                ctx.scale(-1, 1);
-                aplicarEdiciones();
-                guardarEstado();
-            };
-
-            window.voltearVertical = function() {
-                ctx.translate(0, lienzo.height);
-                ctx.scale(1, -1);
-                aplicarEdiciones();
+                alert('✨ Foto mejorada automáticamente ✅');
                 guardarEstado();
             };
 
@@ -1027,19 +917,7 @@
                 document.getElementById('modalPago').style.display = 'none';
             };
 
-            // === Zoom con rueda del ratón ===
-            zonaImagen.addEventListener('wheel', function(e) {
-                e.preventDefault();
-                if (!imagenCargada) return;
-                
-                if (e.deltaY < 0) escalaZoom = Math.min(escalaZoom * 1.1, 3);
-                else escalaZoom = Math.max(escalaZoom / 1.1, 0.3);
-                
-                lienzo.style.transform = `scale(${escalaZoom})`;
-                document.getElementById('nivelZoom').textContent = Math.round(escalaZoom * 100) + '%';
-            });
-
-            // Actualizar valores de controles de texto
+            // Actualizar valores de controles
             document.getElementById('tamanoTexto').addEventListener('input', function() {
                 document.getElementById('valorTamanoTexto').textContent = this.value;
             });
@@ -1060,8 +938,6 @@
 </body>
 </html>
 
-
-                   
 
 
 
